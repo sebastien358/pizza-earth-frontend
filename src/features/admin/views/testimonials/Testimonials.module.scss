@@ -13,6 +13,8 @@ $breakpoint-md: 900px;
 $breakpoint-sm: 600px;
 $breakpoint-xs: 400px;
 
+$shadow: rgba(0, 0, 0, 0.16) 0px 1px 4px;
+
 @mixin respond($bp) {
   @if $bp == macbook {
     @media (max-width: $breakpoint-macbook) { @content; }
@@ -75,7 +77,7 @@ $breakpoint-xs: 400px;
 }
 
 .reviews {
-  background: $cream;
+
   padding: 30px 50px;
   min-height: 100vh;
 
@@ -110,14 +112,10 @@ $breakpoint-xs: 400px;
   }
 
   &__search {
-    margin: 2.5rem auto;
+    margin: 2rem auto;
     max-width: 400px;
     @media (max-width: 600px) {
-      margin: 2rem auto;
-    }
-
-    @media (max-width: 400px) {
-      margin: 1.5rem auto;
+      margin: 1rem auto;
     }
   }
 
@@ -227,7 +225,7 @@ $breakpoint-xs: 400px;
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  box-shadow: 0 6px 20px rgba($brown, 0.08);
+  box-shadow: $shadow;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 
   &:hover {

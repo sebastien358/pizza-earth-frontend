@@ -97,7 +97,7 @@ export const useTestimonialAdminStore = create<TestimonialState>()(
             const trimmed = term.toLowerCase().trim()
             try {
                 if (!trimmed) {
-                    set({ term: "", isLoading: false })
+                    set({ term: "", current: 1 })
                     await get().testimonialList()
                     return
                 }

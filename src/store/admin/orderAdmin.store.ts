@@ -126,7 +126,7 @@ export const useOrderAdminStore = create<OrderState>()(
             const trimmed = term?.toLowerCase().trim()
             try {
                 if (!trimmed) {
-                    set({ isLoading: false, term: "" })
+                    set({ term: "", current: 1 })
                     await get().orderList()
                     return
                 }

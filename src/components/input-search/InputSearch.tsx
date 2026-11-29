@@ -14,8 +14,9 @@ export default function InputSearch({ search, term, placeholder }: InputSearchPr
     }
 
     return (
-        <main className={styles['search']}>
+        <main className={styles['input']}>
             <input
+                className={styles['input__search']}
                 type={"text"}
                 value={term ?? ""}
                 onChange={(e) => onChangeSearch(e)}

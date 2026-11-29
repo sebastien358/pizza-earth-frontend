@@ -109,7 +109,7 @@ export default function Home() {
                                   {productsHome?.map((p: any) =>
                                       <article key={p.id} className={styles['popular__card']}>
                                           <div className={styles['popular__card__image']}>
-                                              <Image src={p?.pictures[0]?.url} alt="Margherita" width={400} height={400} priority quality={100} />
+                                              <Image src={p?.pictures[0]?.url} alt="Images Pizzas" width={400} height={400} priority quality={100} />
                                           </div>
                                           <div className={styles['popular__card__description']}>
                                               <h3 className={styles['popular__card__description--title']}>{p.name}</h3>

@@ -115,7 +115,7 @@ export default function ProductEdit({ id }: ProductEditProps) {
                 <section className={styles['edit__preview']}>
                     <div className={styles['edit__media']}>
                         {(currentProduct?.pictures?.length ?? 0) > 0 && (
-                            <Image src={currentProduct?.pictures?.[0]?.url ?? ""} alt="Pizza Reine" height={200} width={200} />
+                            <Image src={currentProduct?.pictures?.[0]?.url ?? ""} alt={"Images Pizzas"} height={200} width={200} />
                         )}
                     </div>
                     <label className={styles['edit__change']}>

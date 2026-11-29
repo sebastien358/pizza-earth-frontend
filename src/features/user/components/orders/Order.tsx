@@ -4,9 +4,10 @@ import styles from './Order.module.scss'
 
 import {useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
-import {useEffect} from "react";
-import {z} from "zod"
+import {useEffect, useMemo, useState} from "react";
 import {useCartStore} from "@/store/cart.store";
+import {z} from "zod"
+import {useDeliverySlotStore} from "@/store/deliverySlot.store";
 
 const schema = z.object({
     name: z.string().trim().min(3, { message: 'Nom trop court' }).max(50, { message: 'Nom trop long' }),
@@ -38,13 +39,13 @@ interface OrderProps {
 
 export default function Order({ onSubmit }: OrderProps) {
 
-    const { register, handleSubmit, setValue, watch, reset, formState: { isSubmitting, errors } }  = useForm({
+    const {register, handleSubmit, setValue, watch, reset, formState: {isSubmitting, errors}} = useForm({
         resolver: zodResolver(schema),
-        defaultValues: { deliveryMode: 'delivery' }
+        defaultValues: {deliveryMode: 'delivery'}
     })
 
 
-    const { setDelivery } = useCartStore()
+    const {setDelivery} = useCartStore()
 
     const deliveryMode = watch('deliveryMode')
 
@@ -62,6 +63,59 @@ export default function Order({ onSubmit }: OrderProps) {
     function noDelivered() {
         setValue('deliveryMode', 'pickup')
         setDelivery(0)
+    }
+
+    const [now, setNow] = useState(() => new Date())
+
+    useEffect(() => {
+        const clear = setInterval(() => setNow(new Date()), 60 * 1000)
+        return () => clearInterval(clear)
+    }, []);
+
+    const availableDays = useMemo(() => {
+        const days: { label: string, value: string }[] = []
+
+        const isAfter18 = now.getHours() >= 22
+        const startOffset = isAfter18 ? 1 : 0
+
+        for (let i = startOffset; days.length < 1; i++) {
+            const d = new Date(now)
+            d.setDate(d.getDate() + i)
+            days.push({
+                label: d.toLocaleDateString('fr-FR', {
+                    weekday: 'short',
+                    day: 'numeric',
+                    month: 'short'
+                }).replace(/\./g, ''),
+                value: d.toLocaleDateString('fr-CA')
+            })
+        }
+
+        return days
+    }, [now]);
+
+    // Quand tes jours sont prêts, tu mets le premier jour par défaut
+
+    const {setSelectedDay, slotsList, selectedDay, holdDateTime, slots} = useDeliverySlotStore()
+
+    useEffect(() => {
+        if (availableDays.length > 0) {
+            setSelectedDay(availableDays[0].value)
+            slotsList()
+        }
+    }, [availableDays, setSelectedDay]);
+
+    const [selectedSlot, setSelectedSlot] = useState<string>("")
+
+    async function deliveryTime(e: Event<HTMLSelectElement>) {
+        try {
+            const startAt = e.target.value
+            setSelectedSlot(startAt)
+            await holdDateTime(startAt) // tu en
+        } catch (err: any) {
+            console.error(err)
+            throw err
+        }
     }
 
     return (
@@ -119,6 +173,20 @@ export default function Order({ onSubmit }: OrderProps) {
                             {errors && <span className={styles['error-field']}>{ errors?.deliveryMode?.message }</span>}
                         </div>
 
+                        <div className={styles['order__hours']}>
+                            <label>Choisir un créneau</label>
+                            <select
+                                value={selectedSlot ?? ""}
+                                onChange={(e) => deliveryTime(e)}
+                            >
+                                <option value={""} disabled>Choisir un créneau</option>
+                                {slots.map((s) => (
+                                    <option key={s.start} value={s.start}>
+                                        {s.label}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
                         <label className={styles['order__label']}>📍 Adresse de livraison</label>
 
                         <div className={styles['order__field']}>

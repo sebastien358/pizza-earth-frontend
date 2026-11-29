@@ -155,7 +155,7 @@ export const useProductAdminStore = create<ProductState>()(
             console.log(trimmed)
             try {
                 if (!trimmed) {
-                    set({ isLoading: false, term: "" })
+                    set({ term: "", current: 1 })
                     await get().productsList()
                 }
                 set({ term: trimmed, isLoading: true })

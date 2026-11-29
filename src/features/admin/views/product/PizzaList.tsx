@@ -129,7 +129,7 @@ export default function ProductList() {
                                                 <>
                                                     <Image
                                                         src={p.pictures[0].url}
-                                                        alt={p.name}
+                                                        alt={"Images Pizzas"}
                                                         width={100}
                                                         height={100}
                                                     />

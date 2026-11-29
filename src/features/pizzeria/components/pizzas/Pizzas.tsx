@@ -118,7 +118,7 @@ export default function Pizzas() {
                                         <div className={styles['pizza-card__media']}>
                                             <div className={styles['pizza-card__image']}>
                                                 {p?.pictures?.length > 0 && (
-                                                    <Image src={p.pictures?.[0]?.url} alt={p.name} height={400} width={500} quality={100} />
+                                                    <Image src={p.pictures?.[0]?.url} alt={"Images Pizzas"} height={400} width={500} quality={100} />
                                                 )}
                                             </div>
                                             <div className={styles['pizza-card__info']}>

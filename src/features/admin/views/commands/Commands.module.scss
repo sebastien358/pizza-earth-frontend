@@ -9,8 +9,9 @@ $red: #c00;
 $green-bg: #e6f7e6;
 $green: #1a7a1a;
 
+$shadow: rgba(0, 0, 0, 0.16) 0px 1px 4px;
+
 .orders {
-  background: $cream;
   min-height: 100vh;
   color: $brown;
   padding: 30px 50px;
@@ -34,8 +35,6 @@ $green: #1a7a1a;
   }
 }
 
-.orders__header { margin-bottom: 24px; }
-
 .orders__title {
   font-size: 44px;
   font-weight: 900;
@@ -55,22 +54,8 @@ $green: #1a7a1a;
 .orders__subtitle {
   color: $brown-light;
   font-size: 13px;
-  margin: 6px 0 0;
+  margin-top: 0.4rem;
 }
-
-.orders__search { margin-bottom: 16px; }
-
-.orders__search__input {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 12px 16px;
-  border-radius: 999px;
-  border: 1px solid $border;
-  background: $white;
-  outline: none;
-  font-size: 14px;
-}
-.orders__search__input:focus { border-color: $orange; }
 
 .orders__filters {
   display: flex;
@@ -143,7 +128,7 @@ $green: #1a7a1a;
   background: $white;
   border-radius: 18px;
   padding: 20px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  box-shadow: $shadow;
   display: flex;
   flex-direction: column;
   width: 100%;

@@ -39,8 +39,20 @@ $breakpoint-xs: 400px;
   }
 }
 
+// ---------- Animation Logo ----------
 
-//:focus-visible { outline: 3px solid $yellow; outline-offset: 3px; }
+@keyframes animLogo {
+  from { transform: scale(1); }
+  to { transform: scale(1.2); }
+}
+
+
+@include respond(sm) {
+  @keyframes animLogo {
+    from { transform: scale(1); }
+    to { transform: scale(1.1); }
+  }
+}
 
 // ---------- Boutons ----------
 .btn {
@@ -147,6 +159,8 @@ $breakpoint-xs: 400px;
   text-decoration: none;
   span { color: $brown; }
   &:hover { color: $white; }
+
+  animation: animLogo 1.2s ease-in-out infinite alternate;
 
   @include respond(sm) { text-align: center; margin: 0 auto }
 }

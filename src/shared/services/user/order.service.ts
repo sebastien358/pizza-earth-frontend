@@ -18,15 +18,30 @@ export async function axiosOrderList(current: number, limit: number) {
     }
 }
 
-export async function axiosOrderSearch(term: string) {
+export async function axiosOrderHoldSlots(startAt: string) {
     try {
-        const response = await axios.get(`${BASE_URL}/api/user/orders/search`, {
-            params: { search: term }
+        const response = await axios.post(`${BASE_URL}/api/user/orders/hold/slots`, {
+            startAt
         })
         if (response.status >= 200 && response.status < 300) {
             return response.data
         }
-        throw new Error(`Erreur de la recherches des commandes' : ${response.status}`)
+        throw new Error(`Erreur de la gestion des slots' : ${response.status}`)
+    } catch (err: any) {
+        console.error(err)
+        throw err
+    }
+}
+
+export async function axiosOrderSlots(date: string) {
+    try {
+        const response = await axios.get(`${BASE_URL}/api/user/orders/slots`, {
+            params: { date }
+        })
+        if (response.status >= 200 && response.status < 300) {
+            return response.data
+        }
+        throw new Error(`Erreur de la récupération des slots' : ${response.status}`)
     } catch (err: any) {
         console.error(err)
         throw err

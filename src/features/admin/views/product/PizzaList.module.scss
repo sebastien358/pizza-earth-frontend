@@ -4,9 +4,10 @@ $cream: #FFF8EE;
 $green: #2ECC71;
 $red: #D00;
 
+$shadow: rgba(0, 0, 0, 0.16) 0px 1px 4px;
+
 .layout {
   display: flex;
-  background: $cream;
   min-height: 100vh;
   padding: 30px 50px;
   @media (max-width: 1600px) {
@@ -148,7 +149,7 @@ $red: #D00;
   background: #fff;
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  box-shadow: $shadow;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 
   &:hover {
@@ -157,12 +158,12 @@ $red: #D00;
 
   .img {
     transition: transform 0.35s ease;
-    background: linear-gradient(135deg, #FFE8D6, #FFC9A3);
+   // background: linear-gradient(135deg, #FFE8D6, #FFC9A3);
     display: flex;
     align-items: center;
     justify-content: center;
     position: relative;
-    background: #FFE3C0;
+    background: $cream;
     padding: 0;
 
     img {

@@ -17,8 +17,10 @@ $font-main: 'Inter', 'Segoe UI', Arial, sans-serif;
 $radius-sm: 12px;
 $radius-md: 16px;
 $radius-lg: 24px;
-$shadow-card: 0 8px 24px rgba(0, 0, 0, 0.08);
+
 $shadow-hover: 0 12px 32px rgba(0, 0, 0, 0.12);
+
+$shadow: rgba(0, 0, 0, 0.16) 0px 1px 4px;
 
 $container: 1100px;
 
@@ -27,7 +29,6 @@ $breakpoint-lg: 1200px;
 $breakpoint-md: 900px;
 $breakpoint-sm: 600px;
 $breakpoint-xs: 400px;
-
 
 $danger: #D93B3B;
 $danger-bg: #FDE8E8;
@@ -104,24 +105,7 @@ $font-name: Georgia, 'Times New Roman', serif; // remplace par la police du nom 
     color: $color-text-light;
   }
 
-  &__search {
-    width: 100%;
-    margin-bottom: 18px;
-    padding: 16px 20px;
-    font: inherit;
-    font-size: 15px;
-    color: $color-text;
-    background: $color-white;
-    border: 2px solid transparent;
-    border-radius: $radius-md;
-    box-shadow: $shadow-card;
-    transition: border-color 0.2s ease;
 
-    &::placeholder { color: $color-text-light; opacity: 0.7; }
-    &:focus { outline: none; border-color: $color-primary; }
-
-    @include respond(sm) { padding: 14px 16px; font-size: 14px; }
-  }
 
   &__grid {
     display: grid;
@@ -170,7 +154,7 @@ $font-name: Georgia, 'Times New Roman', serif; // remplace par la police du nom 
     font: inherit;
     font-weight: 800;
     font-size: 14px;
-    box-shadow: $shadow-card;
+    box-shadow: $shadow;
     cursor: pointer;
     transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
 
@@ -193,7 +177,7 @@ $font-name: Georgia, 'Times New Roman', serif; // remplace par la police du nom 
   padding: 24px;
   background: $color-white;
   border-radius: $radius-lg;
-  box-shadow: $shadow-card;
+  box-shadow: $shadow;
   transition: box-shadow 0.25s ease, transform 0.25s ease;
 
   &:hover { box-shadow: $shadow-hover; transform: translateY(-3px); }

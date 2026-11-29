@@ -2,9 +2,6 @@
   display: flex;
   flex-direction: column;
 
-
-
-
   &__steps { display: flex; justify-content: center; gap: 8px; margin-bottom: 24px; }
   &__step { background: #2B1A12; color: #fff; padding: 8px 14px; border-radius: 999px; font-size: 13px; }
   &__step--active { background: #fff; color: #FF5A00; padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; }
@@ -57,6 +54,39 @@
     margin-top: 0;
     align-items: flex-start;
   }
+
+  /// HOURS
+
+  &__hours {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 12px 0 16px 0;
+
+    label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1a1a1a;
+    }
+
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #e5e5e5;
+      border-radius: 12px;
+      background: #fff;
+      font-size: 14px;
+      font-family: inherit;
+      color: #1a1a1a;
+      cursor: pointer;
+      outline: none;
+
+      &:focus {
+        border-color: #ff6b00;
+      }
+    }
+  }
+
 
   &__field {
     flex: 1;

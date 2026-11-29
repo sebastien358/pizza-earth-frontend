@@ -1,169 +1,150 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { Mail, Reply, Trash2 } from 'lucide-react';
 import styles from './ContactList.module.scss';
 
-type Contact = {
-    id: number;
-    name: string;
-    email: string;
-    subject: string;
-    message: string;
-    createdAt: string;
-};
+import { Mail, Reply, Trash2 } from 'lucide-react';
+import {useContactAdminSTore} from "@/store/admin/contactAdmin.store";
+import {useEffect, useMemo, useState} from "react";
+import InputSearch from "@/components/input-search/InputSearch";
+import Link from "next/link";
+import Pagination from "@/components/pagination/Pagination";
 
-type Kind = 'order' | 'claim' | 'partner' | 'other';
-
-const FILTERS: { key: 'all' | Kind; label: string }[] = [
-    { key: 'all', label: 'Tous' },
-    { key: 'order', label: 'Commandes' },
-    { key: 'claim', label: 'Réclamations' },
-    { key: 'partner', label: 'Partenariats' },
-    { key: 'other', label: 'Autres' },
-];
-
-// À supprimer quand le store est branché
-const DEMO: Contact[] = [
-    { id: 1, name: 'Sophie Lambert', email: 'sophie@email.com', subject: 'Question sur une commande', message: 'Ma commande n°22 est arrivée froide, pouvez-vous me rappeler ?', createdAt: '2026-11-26T14:23:00' },
-    { id: 2, name: 'Ferme du Bocage', email: 'contact@fermebocage.fr', subject: 'Partenariat', message: 'Nous proposons des tomates et du fromage locaux, cultivés à moins de 20 km de Rugles. Seriez-vous intéressés par un partenariat pour approvisionner votre pizzeria ? Nous pouvons vous envoyer des échantillons.', createdAt: '2026-11-25T09:10:00' },
-    { id: 3, name: 'Mehdi Rahmani', email: 'mehdi@email.com', subject: 'Réclamation', message: 'Il manquait une boisson dans ma livraison de vendredi.', createdAt: '2026-11-24T18:45:00' },
-];
-
-function getKind(subject: string): Kind {
-    if (/commande/i.test(subject)) return 'order';
-    if (/réclam/i.test(subject)) return 'claim';
-    if (/partenar/i.test(subject)) return 'partner';
-    return 'other';
-}
-
-function formatDate(iso: string) {
-    return new Date(iso).toLocaleString('fr-FR', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        timeZone: 'Europe/Paris', // évite l'écart serveur/client (hydratation)
-    });
-}
-
-function ContactCard({ contact, onDelete }: { contact: Contact; onDelete: (id: number) => void }) {
-    const [open, setOpen] = useState(false);
-    const kind = getKind(contact.subject);
-    const isLong = contact.message.length > 160;
-
-
-
-    return (
-        <li className={styles['card']}>
-            <div className={styles['card__top']}>
-        <span className={`${styles['card__badge']} ${styles[`card__badge--${kind}`]}`}>
-          {contact.subject}
-        </span>
-                <time className={styles['card__date']} dateTime={contact.createdAt}>
-                    {formatDate(contact.createdAt)}
-                </time>
-            </div>
-
-            <h2 className={styles['card__name']}>{contact.name}</h2>
-
-            <a className={styles['card__email']} href={`mailto:${contact.email}`}>
-                <Mail size={15} /> {contact.email}
-            </a>
-
-            <div className={styles['card__message']}>
-                <span className={styles['card__label']}>Message</span>
-                <p className={`${styles['card__text']} ${open ? styles['card__text--open'] : ''}`}>
-                    {contact.message}
-                </p>
-                {isLong && (
-                    <button type="button" className={styles['card__more']} onClick={() => setOpen(!open)}>
-                        {open ? 'Voir moins' : 'Voir plus'}
-                    </button>
-                )}
-            </div>
-
-            <div className={styles['card__actions']}>
-                <a
-                    className={styles['card__reply']}
-                    href={`mailto:${contact.email}?subject=${encodeURIComponent(`Re: ${contact.subject}`)}`}
-                >
-                    <Reply size={16} /> Répondre
-                </a>
-                <button type="button" className={styles['card__delete']} onClick={() => onDelete(contact.id)}>
-                    <Trash2 size={16} /> Supprimer
-                </button>
-            </div>
-        </li>
-    );
-}
+const FILTERS: { label: string }[] = [
+    { label: 'Tous' },
+    { label: 'Commande' },
+    { label: 'Réclamation' },
+    { label: 'Partenariat' },
+    { label: 'Autre' }
+]
 
 export default function ContactList() {
-    // TODO: remplace par ton store (contact.store.ts) et ton service (contactAdmin.service.ts)
-    const [contacts, setContacts] = useState<Contact[]>(DEMO);
-    const [search, setSearch] = useState('');
-    const [filter, setFilter] = useState<'all' | Kind>('all');
 
-    const filtered = useMemo(() => {
-        const q = search.trim().toLowerCase();
-        return contacts.filter((c) => {
-            const matchKind = filter === 'all' || getKind(c.subject) === filter;
-            const matchSearch =
-                !q ||
-                c.name.toLowerCase().includes(q) ||
-                c.email.toLowerCase().includes(q) ||
-                c.message.toLowerCase().includes(q);
-            return matchKind && matchSearch;
-        });
-    }, [contacts, search, filter]);
+    const {
+        contactList,
+        contactDelete,
+        previousPage,
+        followingPage,
+        contactSearch,
+        contacts,
+        term,
+        isLoading,
+        current,
+        pages,
+        countContacts
+    } = useContactAdminSTore()
 
-    const onDelete = (id: number) => {
-        if (!window.confirm('Supprimer ce message ?')) return;
-        setContacts((prev) => prev.filter((c) => c.id !== id));
-        // TODO: appel API de suppression
-    };
+    useEffect(() => {
+        contactList()
+    }, [contactList]);
+
+    function formatedDate(date: Date) {
+        if (!date) return ""
+        const d = new Date(date)
+        return Intl.DateTimeFormat('FR-fr', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            timeZone: 'Europe/Paris'
+        }).format(d)
+    }
+
+    const [filtered, setFiltered] = useState<string>('Tous')
+
+    const filteredContacts = useMemo(() => {
+        if (!filtered) return contacts
+        if (filtered === 'Tous') return contacts
+        return contacts.filter((f) => f.subject.toLowerCase() === filtered.toLowerCase())
+    }, [contacts, filtered])
+
+    async function deleteContact(id: number) {
+        try {
+            await contactDelete(id)
+        } catch (err: any) {
+            console.error(err)
+            throw err
+        }
+    }
 
     return (
         <section className={styles['contacts']}>
             <header className={styles['contacts__header']}>
                 <h1 className={styles['contacts__title']}>Les Contacts</h1>
                 <p className={styles['contacts__count']}>
-                    {filtered.length} message{filtered.length > 1 ? 's' : ''}
+                    {countContacts} message{countContacts > 1 ? 's' : ''}
                 </p>
+                <InputSearch search={contactSearch} term={term ?? ""} placeholder={'Rechercher un contact…'} />
+                <div className={styles['filters']}>
+                    {FILTERS.map((f: any) => (
+                        <button
+                            key={f.label}
+                            type="button"
+                            className={`${styles['filters__btn']} ${f.label === filtered ? styles['filters__btn--active'] : ''}`}
+                            onClick={() => setFiltered(f.label)}
+                        >
+                            {f.label}
+                        </button>
+                    ))}
+                </div>
             </header>
 
-            <input
-                type="search"
-                className={styles['contacts__search']}
-                placeholder="Rechercher un message..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                aria-label="Rechercher un message"
-            />
+            <ul className={styles['contacts__grid']}>
+                {isLoading ? (
+                    <></>
+                ) : !isLoading && contacts.length > 0 ? (
+                    <>
+                        {filteredContacts.map((c: any) => (
+                            <li key={c.id} className={styles['card']}>
+                                <div className={styles['card__top']}>
+                                    <span className={styles['card__badge']}>
+                                        {c.subject}
+                                    </span>
+                                    <time className={styles['card__date']}>
+                                        {formatedDate(c.createdAt)}
+                                    </time>
+                                </div>
 
-            <div className={styles['filters']}>
-                {FILTERS.map((f) => (
-                    <button
-                        key={f.key}
-                        type="button"
-                        className={`${styles['filters__btn']} ${filter === f.key ? styles['filters__btn--active'] : ''}`}
-                        onClick={() => setFilter(f.key)}
-                    >
-                        {f.label}
-                    </button>
-                ))}
-            </div>
+                                <h2 className={styles['card__name']}>{c.name}</h2>
 
-            {filtered.length === 0 ? (
-                <p className={styles['contacts__empty']}>Aucun message pour le moment.</p>
-            ) : (
-                <ul className={styles['contacts__grid']}>
-                    {filtered.map((c) => (
-                        <ContactCard key={c.id} contact={c} onDelete={onDelete} />
-                    ))}
-                </ul>
+                                <a className={styles['card__email']} href={`mailto:${c.email}`}>
+                                    <Mail size={15} /> {c.email}
+                                </a>
+
+                                <div className={styles['card__message']}>
+                                    <span className={styles['card__label']}>Message</span>
+                                    <p className={styles['card__text']}>
+                                        {c.message}
+                                    </p>
+                                </div>
+
+                                <div className={styles['card__actions']}>
+                                    <Link
+                                        className={styles['card__reply']}
+                                        href={`https://mail.google.com/mail/?view=cm&to=${c.email}&su=${encodeURIComponent(`Re: ${c.subject}`)}`}
+                                        target="_blank"
+                                    >
+                                        <Reply size={16} /> Répondre
+                                    </Link>
+                                    <button type="button" className={styles['card__delete']} onClick={() => deleteContact(c.id)}>
+                                        <Trash2 size={16} /> Supprimer
+                                    </button>
+                                </div>
+                            </li>
+                        ))}
+                    </>
+                ) : (
+                    <></>
+                )}
+            </ul>
+            {pages > 1 && filteredContacts.length > 0 && (
+                <Pagination
+                    current={current}
+                    pages={pages}
+                    previousPage={previousPage}
+                    followingPage={followingPage}
+                />
             )}
         </section>
-    );
+    )
 }

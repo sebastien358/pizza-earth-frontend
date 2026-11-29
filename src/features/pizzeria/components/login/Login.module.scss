@@ -38,6 +38,21 @@ $breakpoint-xs: 400px;
   }
 }
 
+// ---------- Animation Logo ----------
+
+@keyframes animLogo {
+  from { transform: scale(1); }
+  to { transform: scale(1.2); }
+}
+
+
+@include respond(sm) {
+  @keyframes animLogo {
+    from { transform: scale(1); }
+    to { transform: scale(1.1); }
+  }
+}
+
 // ---------- Boutons ----------
 .btn {
   margin-top: 0.8rem;
@@ -142,6 +157,9 @@ $breakpoint-xs: 400px;
   text-decoration: none;
   span { color: $brown; }
   &:hover { color: $white; }
+
+
+  animation: animLogo 1.2s ease-in-out infinite alternate;
 
   @include respond(sm) { text-align: center; margin: 0 auto }
 }

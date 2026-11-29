@@ -45,8 +45,6 @@ export default function Commands() {
         orderList()
     }, [orderList]);
 
-    console.log(orders)
-
     const [selectedSlug, setSelectedSlug] = useState<string>('tous')
 
     function onClickStatus(status: string) {

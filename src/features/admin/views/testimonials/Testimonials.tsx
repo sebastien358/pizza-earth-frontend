@@ -111,7 +111,7 @@ export default function Reviews() {
                                     <footer className={styles['review__footer']}>
                                         {t?.pictures?.length ? (
                                             <div className={styles['review__avatar']}>
-                                                <Image src={t?.pictures?.[0]?.url} alt={"Image client"} width={40} height={40} />
+                                                <Image src={t?.pictures?.[0]?.url} alt={"Photo du client"} width={40} height={40} />
                                             </div>
                                         ) : (
                                             <div className={styles['review__avatar']}>

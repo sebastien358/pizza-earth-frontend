@@ -2,12 +2,15 @@
 
 import styles from './Order.module.scss'
 
+import img from '@/assets/images/pizza_margherita_final.png'
 import {useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
-import {ChangeEvent, useEffect, useMemo, useState} from "react";
+import React, {ChangeEvent, useEffect, useMemo, useState} from "react";
 import {useCartStore} from "@/store/cart.store";
-import {z} from "zod"
 import {useDeliverySlotStore} from "@/store/user/deliverySlot.store";
+import {useStaffStore} from "@/store/user/staff.store";
+import {z} from "zod"
+import Image from "next/image";
 
 const schema = z.object({
     name: z.string().trim().min(3, { message: 'Nom trop court' }).max(50, { message: 'Nom trop long' }),
@@ -19,7 +22,8 @@ const schema = z.object({
     postalCode: z.string().optional(),
     city: z.string().optional(),
     deliveryInstructions: z.string().optional(),
-    startAt: z.string({message: 'Veuillez renseigner un créneau'}).trim()
+    startAt: z.string({message: 'Veuillez renseigner un créneau'}).trim(),
+    staffId: z.coerce.number()
 }).superRefine((data, ctx) => {
     if (data.deliveryMode === 'delivery') {
         if (!data.address || data.address.trim().length < 10) {
@@ -118,47 +122,61 @@ export default function Order({ onSubmit }: OrderProps) {
     // Quand tes jours sont prêts, tu mets le premier jour par défaut
 
     const {
-        setSelectedDay,
-        selectedDay,
+        orderDraft,
+        setOrderDraft,
         slotsList,
-        setIsSlotLocked,
-        isSlotLocked,
-        setSlotStart,
         setSlotLabel,
         slotLabel,
         holdDateTime,
         slots
     } = useDeliverySlotStore()
 
-    useEffect(() => {
-        if (availableDays.length > 0 && !selectedDay) {
-            setSelectedDay(availableDays[0].value)
-        }
-    }, [availableDays, selectedDay, setSelectedDay]);
+    const { staffList, staffs} = useStaffStore()
 
     useEffect(() => {
-        if (selectedDay) {
-            slotsList()
-        }
-    }, [selectedDay, slotsList]);
+        staffList()
+    }, [staffList]);
 
-    async function onClickDayValue(dayValue: string) {
-        setSelectedDay(dayValue)
-        await slotsList()
+    useEffect(() => {
+        if (staffs.length > 0 && !orderDraft.staffId) {
+            setOrderDraft({ staffId: staffs[0].id })
+        }
+    }, [staffs, orderDraft.staffId, setOrderDraft]);
+
+    function onClickStaffId(id: number) {
+        setOrderDraft({ staffId: id })
     }
+
+    function onClickDayValue(dayValue: string, e: React.MouseEvent<HTMLButtonElement>) {
+        e.preventDefault()
+        setOrderDraft({ orderDate: dayValue })
+    }
+
+    useEffect(() => {
+        if (availableDays.length > 0 && !orderDraft.orderDate) {
+            setOrderDraft({ orderDate: availableDays[0].value })
+        }
+    }, [availableDays, orderDraft.orderDate, setOrderDraft, slotsList]);
+
+
+    useEffect(() => {
+        if (!orderDraft.orderDate || !orderDraft.staffId) return
+        slotsList()
+        const interval = setInterval(() => slotsList(), 30000)
+        return () => clearInterval(interval);
+    }, [orderDraft.orderDate, orderDraft.staffId, slotsList]);
+
+    // SLOTS
 
     async function deliveryTime(e: ChangeEvent<HTMLSelectElement>) {
         try {
             const label = e.target.options[e.target.selectedIndex].text
             setSlotLabel(label)
 
-            const startAt = e.target.value
-            setSlotStart(startAt)
-
-            setIsSlotLocked(true)
+            setOrderDraft({ slotStart: e.target.value, isSlotLocked: true })
             await holdDateTime()
-
-            setValue('startAt', startAt)
+            setValue('startAt', e.target.value)
+            setValue('staffId', orderDraft.staffId)
         } catch (err: any) {
             console.error(err)
             throw err
@@ -205,35 +223,75 @@ export default function Order({ onSubmit }: OrderProps) {
                             <button
                                 type={"button"}
                                 onClick={() => addDelivered()}
-                                className={ deliveryMode === 'delivery' ? styles['order__choice--active'] : styles['order__choice']}
+                                className={deliveryMode === 'delivery' ? styles['order__choice--active'] : styles['order__choice']}
                             >
                                 <span>🚴</span><b>Livraison</b><span>+2,90€ • environ 30 min</span>
                             </button>
                             <button
                                 type={"button"}
                                 onClick={() => noDelivered()}
-                                className={ deliveryMode === 'delivery' ? styles['order__choice'] : styles['order__choice--active']}
+                                className={deliveryMode === 'delivery' ? styles['order__choice'] : styles['order__choice--active']}
                             >
                                 <span>🏪</span><b>Retrait</b><span>Gratuit • prêt en 15 min</span>
                             </button>
 
-                            {errors && <span className={styles['error-field']}>{ errors?.deliveryMode?.message }</span>}
+                            {errors && <span className={styles['error-field']}>{errors?.deliveryMode?.message}</span>}
+                        </div>
+
+                        <div className={styles['order__staff']}>
+                            <label className={styles['order__staff__label']}>
+                                <span className={styles['order__staff__icon']}>🛵</span>
+                                Choisir ton livreur
+                            </label>
+                            <div className={styles['order__staff__row']}>
+                                {staffs.map((staff) => (
+                                    <label
+                                        key={staff.id}
+                                        className={`${styles['btn-staff']} ${staff.id === orderDraft.staffId ? styles['active-staff'] : ''}`}
+                                    >
+                                        <input
+                                            type="radio"
+                                            name="staffId"
+                                            value={staff.id}
+                                            checked={orderDraft.isSlotLocked}
+                                            onChange={() => onClickStaffId(staff.id)}
+                                        />
+                                        <Image
+                                            src={staff.image || img}
+                                            alt={staff.name}
+                                            className={styles['staff-img']}
+                                        />
+                                        <span>{staff.name}</span>
+                                        <span className={styles['staff-role']}>Livreur</span>
+                                    </label>
+                                ))}
+                            </div>
                         </div>
 
                         <div className={styles['order__hours']}>
-
                             <label>
-                                <button type={"button"} className={styles['btn-paginate']} onClick={() => prevDays()} disabled={isSlotLocked}>préc</button>
+                                <button type={"button"} className={styles['btn-paginate']} onClick={() => prevDays()} disabled={orderDraft.isSlotLocked}>
+                                    préc
+                                </button>
                                 {visibleDays.map((day) =>
-                                    <button key={day.value} disabled={isSlotLocked} className={`${styles['btn-date-day']} ${day.value === selectedDay ? styles['active-day'] : ''}`} onClick={() => onClickDayValue(day.value)}>{day.label}</button>
+                                    <button
+                                        key={day.value}
+                                        disabled={orderDraft.isSlotLocked}
+                                        className={`${styles['btn-date-day']} ${day.value === orderDraft.orderDate ? styles['active-day'] : ''}`}
+                                        onClick={(e) => onClickDayValue(day.value, e)}
+                                    >
+                                        {day.label}
+                                    </button>
                                 )}
-                                <button type={"button"} className={styles['btn-paginate']} onClick={() => nextDays()} disabled={isSlotLocked}>Suiv</button>
+                                <button type={"button"} className={styles['btn-paginate']} onClick={() => nextDays()} disabled={orderDraft.isSlotLocked}>
+                                    Suiv
+                                </button>
                             </label>
 
                             <select
                                 defaultValue={""}
                                 onChange={(e) => deliveryTime(e)}
-                                disabled={isSlotLocked}
+                                disabled={orderDraft.isSlotLocked}
                             >
                                 <option value={""} disabled>{slotLabel ? slotLabel : 'Choisir un créneau'} </option>
                                 {slots.map((s) => (
@@ -243,32 +301,37 @@ export default function Order({ onSubmit }: OrderProps) {
                                 ))}
 
                             </select>
-                            {errors && <span className={styles['error-field']}>{ errors?.startAt?.message }</span>}
+                            {errors && <span className={styles['error-field']}>{errors?.startAt?.message}</span>}
                         </div>
 
                         <label className={styles['order__label']}>📍 Adresse de livraison</label>
                         <div className={styles['order__field']}>
-                            <input {...register('address')} className={styles['order__input']} placeholder="12 rue des Oliviers, 75011 Paris" />
-                            {errors && <span className={styles['error-field']}>{ errors?.address?.message }</span>}
+                            <input {...register('address')} className={styles['order__input']}
+                                   placeholder="12 rue des Oliviers, 75011 Paris"/>
+                            {errors && <span className={styles['error-field']}>{errors?.address?.message}</span>}
                         </div>
 
                         <div className={styles['order__field']}>
-                            <input {...register('complementAddress')} className={styles['order__input']} placeholder="Complément (bâtiment, étage, code...)" />
-                            {errors && <span className={styles['error-field']}>{ errors?.complementAddress?.message }</span>}
+                            <input {...register('complementAddress')} className={styles['order__input']}
+                                   placeholder="Complément (bâtiment, étage, code...)"/>
+                            {errors &&
+                                <span className={styles['error-field']}>{errors?.complementAddress?.message}</span>}
                         </div>
 
                         <div className={styles['order__row']}>
                             <div className={styles['order__field']}>
-                                <input {...register('postalCode')} className={styles['order__input']} placeholder="Code postal *" />
-                                {errors && <span className={styles['error-field']}>{ errors?.postalCode?.message }</span>}
+                                <input {...register('postalCode')} className={styles['order__input']}
+                                       placeholder="Code postal *"/>
+                                {errors && <span className={styles['error-field']}>{errors?.postalCode?.message}</span>}
                             </div>
                             <div className={styles['order__field']}>
-                                <input {...register('city')} className={styles['order__input']} placeholder="Ville *" />
+                                <input {...register('city')} className={styles['order__input']} placeholder="Ville *"/>
                                 {errors && <span className={styles['error-field']}>{errors?.city?.message}</span>}
                             </div>
                         </div>
 
-                        <textarea {...register('deliveryInstructions')} className={styles['order__textarea']} placeholder="Instructions pour le livreur (interphone, code...)" />
+                        <textarea {...register('deliveryInstructions')} className={styles['order__textarea']}
+                                  placeholder="Instructions pour le livreur (interphone, code...)"/>
                     </div>
                 </form>
             </div>

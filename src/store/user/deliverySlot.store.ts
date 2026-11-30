@@ -2,36 +2,40 @@ import {create} from "zustand/react";
 import {persist} from "zustand/middleware";
 import {axiosOrderHoldSlots, axiosOrderSlots} from "@/shared/services/user/order.service";
 
-export interface DeliverySlotState {
-    slots: any[]
-    selectedDay: string | null
-    isSlotLocked: boolean
+export interface OrderDraft {
+    staffId: number | null
+    orderDate: string | null
     slotStart: string | null
+    isSlotLocked: boolean
+}
+
+export interface DeliverySlotState {
+    orderDraft: OrderDraft
+    slots: any[]
     slotLabel: string | null
 
-    setSelectedDay: (selectedDay: string | null) => void
+    setOrderDraft: (payload: Partial<OrderDraft>) => void,
     slotsList: () => Promise<void>
-    setIsSlotLocked: (isSlotLocked: boolean) => void
-    setSlotStart: (slotStart: string | null) => void
     holdDateTime: () => Promise<void>
     setSlotLabel: (slotLabel: string | null) => void
 }
 
 export const useDeliverySlotStore = create<DeliverySlotState>()(
     persist((set, get) => ({
+        orderDraft: { staffId: 0, orderDate: null, slotStart: null, isSlotLocked: false },
         slots: [],
         selectedDay: null,
-        isSlotLocked: false,
-        slotStart: null,
         slotLabel: null,
 
-        setSelectedDay: (selectedDay) => set({ selectedDay }),
-
+        setOrderDraft: (payload) => {
+            set((state) => ({ orderDraft: { ...state.orderDraft, ...payload } }))
+        },
 
         slotsList: async () => {
             try {
-                if (!get().selectedDay) return
-                const data = await axiosOrderSlots(get().selectedDay)
+                const { orderDate, staffId } = get().orderDraft
+                if (!orderDate && !staffId) return
+                const data = await axiosOrderSlots(orderDate, staffId)
                 set({ slots: data })
             } catch (err: any) {
                 if (err.response?.data?.type === 'ALREADY_HELD') {
@@ -41,15 +45,12 @@ export const useDeliverySlotStore = create<DeliverySlotState>()(
             }
         },
 
-        setIsSlotLocked: (isSlotLocked) => set({ isSlotLocked }),
-
-        setSlotStart: (slotStart) => set({ slotStart }),
-
         holdDateTime: async () => {
             try {
-                if (!get().slotStart) return
-                await axiosOrderHoldSlots(get().slotStart)
-                set({ slots: get().slots.filter((s) => s.start !== get().slotStart) })
+                const { slotStart, staffId } = get().orderDraft
+                if (!slotStart && !staffId) return
+                await axiosOrderHoldSlots(slotStart, staffId)
+                set({ slots: get().slots.filter((s) => s.start !== slotStart ) })
             } catch (err: any) {
                 console.error(err)
                 throw err
@@ -61,9 +62,6 @@ export const useDeliverySlotStore = create<DeliverySlotState>()(
     }), {
         name: 'delivery-slot-store',
         partialize: (state) => ({
-            selectedDay: state.selectedDay,
-            slotStart: state.slotStart,
-            isSlotLocked: state.isSlotLocked,
             slotLabel: state.slotLabel
         })
     })

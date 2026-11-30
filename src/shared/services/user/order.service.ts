@@ -18,10 +18,10 @@ export async function axiosOrderList(current: number, limit: number) {
     }
 }
 
-export async function axiosOrderHoldSlots(startAt: string) {
+export async function axiosOrderHoldSlots(startAt: string, staffId: number) {
     try {
         const response = await axios.post(`${BASE_URL}/api/user/orders/hold/slots`, {
-            startAt
+            startAt, staffId
         })
         if (response.status >= 200 && response.status < 300) {
             return response.data
@@ -33,10 +33,10 @@ export async function axiosOrderHoldSlots(startAt: string) {
     }
 }
 
-export async function axiosOrderSlots(date: string) {
+export async function axiosOrderSlots(orderDate: string, staffId: number) {
     try {
         const response = await axios.get(`${BASE_URL}/api/user/orders/slots`, {
-            params: { date }
+            params: { date: orderDate, staffId: staffId }
         })
         if (response.status >= 200 && response.status < 300) {
             return response.data

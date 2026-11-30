@@ -4,10 +4,10 @@ import styles from './Order.module.scss'
 
 import {useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
-import {useEffect, useMemo, useState} from "react";
+import {ChangeEvent, useEffect, useMemo, useState} from "react";
 import {useCartStore} from "@/store/cart.store";
 import {z} from "zod"
-import {useDeliverySlotStore} from "@/store/deliverySlot.store";
+import {useDeliverySlotStore} from "@/store/user/deliverySlot.store";
 
 const schema = z.object({
     name: z.string().trim().min(3, { message: 'Nom trop court' }).max(50, { message: 'Nom trop long' }),
@@ -78,7 +78,7 @@ export default function Order({ onSubmit }: OrderProps) {
         const isAfter18 = now.getHours() >= 22
         const startOffset = isAfter18 ? 1 : 0
 
-        for (let i = startOffset; days.length < 1; i++) {
+        for (let i = startOffset; days.length < 4; i++) {
             const d = new Date(now)
             d.setDate(d.getDate() + i)
             days.push({
@@ -94,24 +94,61 @@ export default function Order({ onSubmit }: OrderProps) {
         return days
     }, [now]);
 
+    const [pageSize] = useState<number>(2);
+    const [carouselIndex, setCarouselIndex] = useState<number>(0);
+
+    const maxIndex = useMemo(() => {
+        return Math.max(0, Math.ceil(availableDays.length / pageSize) - 1)
+    }, [availableDays, pageSize])
+
+    const visibleDays = useMemo(() => {
+        const start = carouselIndex * pageSize
+        return availableDays.slice(start, start + pageSize)
+    }, [carouselIndex, pageSize, availableDays])
+
+    const prevDays = () => {
+        if (carouselIndex > 0) setCarouselIndex(carouselIndex - 1)
+    }
+
+    const nextDays = () => {
+        if (carouselIndex < maxIndex) setCarouselIndex(carouselIndex + 1)
+    }
+
     // Quand tes jours sont prêts, tu mets le premier jour par défaut
 
-    const {setSelectedDay, slotsList, selectedDay, holdDateTime, slots} = useDeliverySlotStore()
+    const {
+        setSelectedDay,
+        selectedDay,
+        slotsList,
+        setIsSlotLocked,
+        isSlotLocked,
+        setSlotStart,
+        setSlotLabel,
+        slotLabel,
+        holdDateTime,
+        slots
+    } = useDeliverySlotStore()
 
     useEffect(() => {
-        if (availableDays.length > 0) {
+        if (visibleDays.length > 0 && !selectedDay) {
             setSelectedDay(availableDays[0].value)
-            slotsList()
         }
-    }, [availableDays, setSelectedDay]);
+        slotsList()
+    }, [availableDays, selectedDay, setSelectedDay]);
 
-    const [selectedSlot, setSelectedSlot] = useState<string>("")
+    async function onClickDayValue(dayValue: string) {
+        setSelectedDay(dayValue)
+        await slotsList()
+    }
 
-    async function deliveryTime(e: Event<HTMLSelectElement>) {
+    async function deliveryTime(e: ChangeEvent<HTMLSelectElement>) {
         try {
+            const label = e.target.options[e.target.selectedIndex].text
+            setSlotLabel(label)
             const startAt = e.target.value
-            setSelectedSlot(startAt)
-            await holdDateTime(startAt) // tu en
+            setSlotStart(startAt)
+            setIsSlotLocked(true)
+            await holdDateTime()
         } catch (err: any) {
             console.error(err)
             throw err
@@ -174,12 +211,21 @@ export default function Order({ onSubmit }: OrderProps) {
                         </div>
 
                         <div className={styles['order__hours']}>
-                            <label>Choisir un créneau</label>
+
+                            <label>
+                                <button type={"button"} className={styles['btn-paginate']} onClick={() => prevDays()} disabled={isSlotLocked}>préc</button>
+                                {visibleDays.map((day) =>
+                                    <button key={day.value} disabled={isSlotLocked} className={`${styles['btn-date-day']} ${day.value === selectedDay ? styles['active-day'] : ''}`} onClick={() => onClickDayValue(day.value)}>{day.label}</button>
+                                )}
+                                <button type={"button"} className={styles['btn-paginate']} onClick={() => nextDays()} disabled={isSlotLocked}>Suiv</button>
+                            </label>
+
                             <select
-                                value={selectedSlot ?? ""}
+                                defaultValue={""}
                                 onChange={(e) => deliveryTime(e)}
+                                disabled={isSlotLocked}
                             >
-                                <option value={""} disabled>Choisir un créneau</option>
+                                <option value={""} disabled>{slotLabel ? slotLabel : 'Choisir un créneau'} </option>
                                 {slots.map((s) => (
                                     <option key={s.start} value={s.start}>
                                         {s.label}

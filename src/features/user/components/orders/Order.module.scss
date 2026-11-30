@@ -60,13 +60,13 @@
   &__hours {
     display: flex;
     flex-direction: column;
-    gap: 6px;
     margin: 12px 0 16px 0;
 
     label {
       display: flex;
       align-items: center;
       gap: 8px;
+      margin-bottom: 7px;
     }
 
     .btn-paginate {

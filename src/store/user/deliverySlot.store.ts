@@ -27,11 +27,12 @@ export const useDeliverySlotStore = create<DeliverySlotState>()(
 
         setSelectedDay: (selectedDay) => set({ selectedDay }),
 
+
         slotsList: async () => {
             try {
-               if (!get().selectedDay) {
-                   await axios
-               }
+                if (!get().selectedDay) return
+                const data = await axiosOrderSlots(get().selectedDay)
+                set({ slots: data })
             } catch (err: any) {
                 if (err.response?.data?.type === 'ALREADY_HELD') {
                     await get().slotsList()
@@ -48,7 +49,7 @@ export const useDeliverySlotStore = create<DeliverySlotState>()(
             try {
                 if (!get().slotStart) return
                 await axiosOrderHoldSlots(get().slotStart)
-                set({ slots: get().slots.filter((s) => s.start !== startAt) })
+                set({ slots: get().slots.filter((s) => s.start !== get().slotStart) })
             } catch (err: any) {
                 console.error(err)
                 throw err

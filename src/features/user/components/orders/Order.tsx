@@ -19,6 +19,7 @@ const schema = z.object({
     postalCode: z.string().optional(),
     city: z.string().optional(),
     deliveryInstructions: z.string().optional(),
+    startAt: z.string({message: 'Veuillez renseigner un créneau'}).trim()
 }).superRefine((data, ctx) => {
     if (data.deliveryMode === 'delivery') {
         if (!data.address || data.address.trim().length < 10) {
@@ -130,11 +131,16 @@ export default function Order({ onSubmit }: OrderProps) {
     } = useDeliverySlotStore()
 
     useEffect(() => {
-        if (visibleDays.length > 0 && !selectedDay) {
+        if (availableDays.length > 0 && !selectedDay) {
             setSelectedDay(availableDays[0].value)
         }
-        slotsList()
     }, [availableDays, selectedDay, setSelectedDay]);
+
+    useEffect(() => {
+        if (selectedDay) {
+            slotsList()
+        }
+    }, [selectedDay, slotsList]);
 
     async function onClickDayValue(dayValue: string) {
         setSelectedDay(dayValue)
@@ -145,10 +151,14 @@ export default function Order({ onSubmit }: OrderProps) {
         try {
             const label = e.target.options[e.target.selectedIndex].text
             setSlotLabel(label)
+
             const startAt = e.target.value
             setSlotStart(startAt)
+
             setIsSlotLocked(true)
             await holdDateTime()
+
+            setValue('startAt', startAt)
         } catch (err: any) {
             console.error(err)
             throw err
@@ -231,10 +241,12 @@ export default function Order({ onSubmit }: OrderProps) {
                                         {s.label}
                                     </option>
                                 ))}
-                            </select>
-                        </div>
-                        <label className={styles['order__label']}>📍 Adresse de livraison</label>
 
+                            </select>
+                            {errors && <span className={styles['error-field']}>{ errors?.startAt?.message }</span>}
+                        </div>
+
+                        <label className={styles['order__label']}>📍 Adresse de livraison</label>
                         <div className={styles['order__field']}>
                             <input {...register('address')} className={styles['order__input']} placeholder="12 rue des Oliviers, 75011 Paris" />
                             {errors && <span className={styles['error-field']}>{ errors?.address?.message }</span>}

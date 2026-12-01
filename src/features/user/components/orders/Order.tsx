@@ -11,6 +11,8 @@ import {useDeliverySlotStore} from "@/store/user/deliverySlot.store";
 import {useStaffStore} from "@/store/user/staff.store";
 import {z} from "zod"
 import Image from "next/image";
+import {usePathname} from "next/navigation";
+import {toLocaleString} from "eslint-config-next";
 
 const schema = z.object({
     name: z.string().trim().min(3, { message: 'Nom trop court' }).max(50, { message: 'Nom trop long' }),
@@ -80,8 +82,8 @@ export default function Order({ onSubmit }: OrderProps) {
     const availableDays = useMemo(() => {
         const days: { label: string, value: string }[] = []
 
-        const isAfter18 = now.getHours() >= 22
-        const startOffset = isAfter18 ? 1 : 0
+        const isAfter22 = now.getHours() >= 22
+        const startOffset = isAfter22 ? 1 : 0
 
         for (let i = startOffset; days.length < 4; i++) {
             const d = new Date(now)
@@ -99,24 +101,28 @@ export default function Order({ onSubmit }: OrderProps) {
         return days
     }, [now]);
 
-    const [pageSize] = useState<number>(2);
-    const [carouselIndex, setCarouselIndex] = useState<number>(0);
+    const [pageSize] = useState<number>(2)
+    const [carrouselIndex, setCarrouselIndex] = useState<number>(0)
 
     const maxIndex = useMemo(() => {
         return Math.max(0, Math.ceil(availableDays.length / pageSize) - 1)
-    }, [availableDays, pageSize])
+    }, [availableDays, pageSize]);
 
     const visibleDays = useMemo(() => {
-        const start = carouselIndex * pageSize
+        const start = carrouselIndex * pageSize
         return availableDays.slice(start, start + pageSize)
-    }, [carouselIndex, pageSize, availableDays])
+    }, [carrouselIndex, pageSize, availableDays]);
 
     const prevDays = () => {
-        if (carouselIndex > 0) setCarouselIndex(carouselIndex - 1)
+        if (carrouselIndex > 0) {
+            return setCarrouselIndex(carrouselIndex - 1)
+        }
     }
 
     const nextDays = () => {
-        if (carouselIndex < maxIndex) setCarouselIndex(carouselIndex + 1)
+        if (carrouselIndex < maxIndex) {
+            return setCarrouselIndex(carrouselIndex + 1)
+        }
     }
 
     // Quand tes jours sont prêts, tu mets le premier jour par défaut
@@ -128,10 +134,11 @@ export default function Order({ onSubmit }: OrderProps) {
         setSlotLabel,
         slotLabel,
         holdDateTime,
-        slots
+        slots,
+        resetOrderDraft
     } = useDeliverySlotStore()
 
-    const { staffList, staffs} = useStaffStore()
+    const { staffList, staffs } = useStaffStore()
 
     useEffect(() => {
         staffList()
@@ -172,15 +179,29 @@ export default function Order({ onSubmit }: OrderProps) {
         try {
             const label = e.target.options[e.target.selectedIndex].text
             setSlotLabel(label)
-
             setOrderDraft({ slotStart: e.target.value, isSlotLocked: true })
             await holdDateTime()
             setValue('startAt', e.target.value)
             setValue('staffId', orderDraft.staffId)
+            expireOrderDraftAfterTimeout()
         } catch (err: any) {
-            console.error(err)
+            resetOrderDraftAfter()
             throw err
         }
+    }
+
+    function expireOrderDraftAfterTimeout() {
+        setTimeout(() => {
+            resetOrderDraft()
+            setValue('startAt', '')
+            setValue('staffId', 0)
+        }, 10 * 60 * 1000)
+    }
+
+    function resetOrderDraftAfter() {
+        resetOrderDraft()
+        setValue('startAt', '')
+        setValue('staffId', 0)
     }
 
     return (

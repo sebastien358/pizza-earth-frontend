@@ -14,7 +14,8 @@ export interface DeliverySlotState {
     slots: any[]
     slotLabel: string | null
 
-    setOrderDraft: (payload: Partial<OrderDraft>) => void,
+    setOrderDraft: (payload: Partial<OrderDraft>) => void
+    resetOrderDraft: () => void
     slotsList: () => Promise<void>
     holdDateTime: () => Promise<void>
     setSlotLabel: (slotLabel: string | null) => void
@@ -22,13 +23,17 @@ export interface DeliverySlotState {
 
 export const useDeliverySlotStore = create<DeliverySlotState>()(
     persist((set, get) => ({
-        orderDraft: { staffId: 0, orderDate: null, slotStart: null, isSlotLocked: false },
+        orderDraft: { staffId: null, orderDate: null, slotStart: null, isSlotLocked: false },
         slots: [],
         selectedDay: null,
         slotLabel: null,
 
         setOrderDraft: (payload) => {
             set((state) => ({ orderDraft: { ...state.orderDraft, ...payload } }))
+        },
+
+        resetOrderDraft: () => {
+            set({ orderDraft: { staffId: null, orderDate: null, slotStart: null, isSlotLocked: false } })
         },
 
         slotsList: async () => {
@@ -62,6 +67,7 @@ export const useDeliverySlotStore = create<DeliverySlotState>()(
     }), {
         name: 'delivery-slot-store',
         partialize: (state) => ({
+            orderDraft: state.orderDraft,
             slotLabel: state.slotLabel
         })
     })

@@ -2,21 +2,17 @@
   display: flex;
   flex-direction: column;
 
-
   &__staff {
     margin-top: 16px;
   }
 
   &__staff__label {
     font-size: 13px;
-
     display: flex;
     align-items: center;
     gap: 10px;
     font-weight: 800;
-
     margin-bottom: 12px;
-
   }
 
   &__staff__icon {
@@ -179,8 +175,13 @@
         border-color: #ff6b00;
       }
     }
-  }
 
+    .delivery-time {
+      color: green;
+      font-size: 11px;
+      margin: 5px 0 0 3px;
+    }
+  }
 
   &__field {
     flex: 1;

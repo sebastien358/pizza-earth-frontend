@@ -195,6 +195,7 @@ export default function Order({ onSubmit }: OrderProps) {
             resetOrderDraft()
             setValue('startAt', '')
             setValue('staffId', 0)
+            setSlotLabel(null)
         }, 10 * 60 * 1000)
     }
 
@@ -202,6 +203,7 @@ export default function Order({ onSubmit }: OrderProps) {
         resetOrderDraft()
         setValue('startAt', '')
         setValue('staffId', 0)
+        setSlotLabel(null)
     }
 
     return (
@@ -314,7 +316,7 @@ export default function Order({ onSubmit }: OrderProps) {
                                 onChange={(e) => deliveryTime(e)}
                                 disabled={orderDraft.isSlotLocked}
                             >
-                                <option value={""} disabled>{slotLabel ? slotLabel : 'Choisir un créneau'} </option>
+                                <option value={""} disabled>Heure de livraison</option>
                                 {slots.map((s) => (
                                     <option key={s.start} value={s.start}>
                                         {s.label}
@@ -322,7 +324,8 @@ export default function Order({ onSubmit }: OrderProps) {
                                 ))}
 
                             </select>
-                            {errors && <span className={styles['error-field']}>{errors?.startAt?.message}</span>}
+                            {errors && !slotLabel && <span className={styles['error-field']}>{errors?.startAt?.message}</span>}
+                            {slotLabel && <span className={styles['delivery-time']}>Votre livraison est prévue à {slotLabel}</span>}
                         </div>
 
                         <label className={styles['order__label']}>📍 Adresse de livraison</label>

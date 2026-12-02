@@ -2,7 +2,7 @@
 
 import styles from './Order.module.scss'
 
-import img from '@/assets/images/pizza_margherita_final.png'
+import NoImage from '@/assets/images/no-image.jpg'
 import {useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
 import React, {ChangeEvent, useEffect, useMemo, useState} from "react";
@@ -11,8 +11,6 @@ import {useDeliverySlotStore} from "@/store/user/deliverySlot.store";
 import {useStaffStore} from "@/store/user/staff.store";
 import {z} from "zod"
 import Image from "next/image";
-import {usePathname} from "next/navigation";
-import {toLocaleString} from "eslint-config-next";
 
 const schema = z.object({
     name: z.string().trim().min(3, { message: 'Nom trop court' }).max(50, { message: 'Nom trop long' }),
@@ -267,7 +265,7 @@ export default function Order({ onSubmit }: OrderProps) {
                                 Choisir ton livreur
                             </label>
                             <div className={styles['order__staff__row']}>
-                                {staffs.map((staff) => (
+                                {staffs.map((staff: any) => (
                                     <label
                                         key={staff.id}
                                         className={`${styles['btn-staff']} ${staff.id === orderDraft.staffId ? styles['active-staff'] : ''}`}
@@ -280,9 +278,11 @@ export default function Order({ onSubmit }: OrderProps) {
                                             onChange={() => onClickStaffId(staff.id)}
                                         />
                                         <Image
-                                            src={staff.image || img}
+                                            src={staff.pictures[0].url || NoImage}
                                             alt={staff.name}
                                             className={styles['staff-img']}
+                                            width={70}
+                                            height={70}
                                         />
                                         <span>{staff.name}</span>
                                         <span className={styles['staff-role']}>Livreur</span>

@@ -3,7 +3,7 @@ import {create} from "zustand/react";
 import {
     axiosStaffDetails,
     axiosStaffEdit,
-    axiosStaffEditImage,
+    axiosStaffEditImage, axiosStaffImageDelete,
     axiosStaffList
 } from "@/shared/services/admin/staffAdmin.service";
 
@@ -33,6 +33,7 @@ export interface StaffState {
     staffDetails: (id: string | null) => Promise<void>
     staffEdit: (data: StaffFormData, id: string) => Promise<void>
     staffEditImage: (file: StaffFormEditImage, id: string) => Promise<void>
+    staffDeleteImage: (id: string) => Promise<void>
     resetSuccessMessage: () => void,
     resetErrorMessage: () => void
 }
@@ -94,6 +95,16 @@ export const useStaffAdminStore = create<StaffState>()(
                     formData.append('picture', picture.picture)
                 }
                 await axiosStaffEditImage(formData, id)
+                await get().staffDetails(id)
+            } catch (err: any) {
+                console.error(err)
+                throw err
+            }
+        },
+
+        staffDeleteImage: async (id: string) => {
+            try {
+                await axiosStaffImageDelete(id)
                 await get().staffDetails(id)
             } catch (err: any) {
                 console.error(err)

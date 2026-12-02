@@ -16,6 +16,8 @@ export default function StaffList() {
         staffList()
     }, [staffList]);
 
+    console.log(staffs)
+
     async function togglePublish(id: number) {}
 
     async function deletePizza(id: number) {}

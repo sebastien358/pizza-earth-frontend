@@ -33,8 +33,8 @@ const schema = z.object({
 
 export default function StaffEdit({ id }: { id: string | null }) {
 
-    const { staffEdit, staffEditImage, currentStaff, resetSuccessMessage, resetErrorMessage, successMessage, errorMessage } = useStaffAdminStore()
-    //console.log(currentStaff)
+    const { staffEdit, staffEditImage, staffDeleteImage, currentStaff, resetSuccessMessage, resetErrorMessage, successMessage, errorMessage } = useStaffAdminStore()
+
     const { register, handleSubmit, setValue, reset, formState: { errors, isSubmitting } } = useForm({
         resolver: zodResolver(schema),
         defaultValues: { name: "" }
@@ -49,12 +49,15 @@ export default function StaffEdit({ id }: { id: string | null }) {
         if (!file) return
         if (currentStaff?.pictures?.length > 0) {
             if (!id) return
-            console.log('Vous devez supprimez l\'image')
-            return
+            console.log('je supprime', file) // <-- tu vois si tu passes là, poto
+            await staffDeleteImage(id)
+            console.log('j’ai supprimé, je vais éditer', file) // <-- tu vois si tu passes là, poto
         }
         if (!id) return
+        console.log('j’édite', file) // <-- tu vois si tu passes là, poto
         setValue('picture', file, { shouldValidate: true })
         await staffEditImage({ picture: file }, id)
+        console.log('j’ai édité') // <-- tu vois si tu passes là, poto
     }
 
     async function onSubmit(data: StaffFormData) {

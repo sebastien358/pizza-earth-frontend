@@ -54,3 +54,16 @@ export async function axiosStaffEditImage(formData: FormData, id: string) {
     }
 }
 
+export async function axiosStaffImageDelete(id: string) {
+    try {
+        const response = await axios.delete(`${BASE_URL}/api/admin/staffs/${id}/image/delete`)
+        if (response.status === 200 || response.status === 204) {
+            return response.data
+        }
+        throw new Error(`Erreur de la suppression d'un salarié' : ${response.status}`)
+    } catch (err: any) {
+        console.error(err)
+        throw err
+    }
+}
+

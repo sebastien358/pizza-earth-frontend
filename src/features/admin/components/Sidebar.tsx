@@ -34,6 +34,7 @@ export default function Sidebar() {
         { name: 'Témoignages', path: '/admin/testimonials' },
         { name: 'Contacts', path: '/admin/contacts' },
         { name: 'Pizzas', path: '/admin/products' },
+        { name: 'Salariés', path: '/admin/staffs' },
         { name: 'Ajout Pizza', path: '/admin/products/form' }
     ]
 

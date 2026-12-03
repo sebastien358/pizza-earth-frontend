@@ -2,6 +2,7 @@
 
 import styles from "./PizzaList.module.scss";
 
+import NoImage from '@/assets/images/no-image.jpg'
 import {useProductAdminStore} from "@/store/admin/productAdmin.store";
 import {useCategoryStore} from "@/store/category.store";
 import InputSearch from "@/components/input-search/InputSearch";
@@ -125,25 +126,21 @@ export default function ProductList() {
                                 {filtered.map((p: any) => (
                                     <div key={p.id} className={styles.card}>
                                         <div className={styles.img}>
-                                            {p.pictures?.length > 0 && (
-                                                <>
-                                                    <Image
-                                                        src={p.pictures[0].url}
-                                                        alt={"Images Pizzas"}
-                                                        width={100}
-                                                        height={100}
-                                                    />
-                                                    <label className={styles['publish']}>
-                                                        <span>{p.isVisible ? 'En ligne' : 'Brouillon'}</span>
-                                                        <input
-                                                            type="checkbox"
-                                                            checked={p.isVisible}
-                                                            onChange={() => togglePublish(p.id)}
-                                                        />
-                                                        <span className={styles['slider']} />
-                                                    </label>
-                                                </>
-                                            )}
+                                            <Image
+                                                src={p?.pictures?.[0]?.url || NoImage}
+                                                alt={"Images Pizzas"}
+                                                width={100}
+                                                height={100}
+                                            />
+                                            <label className={styles['publish']}>
+                                                <span>{p.isVisible ? 'En ligne' : 'Brouillon'}</span>
+                                                <input
+                                                    type="checkbox"
+                                                    checked={p.isVisible}
+                                                    onChange={() => togglePublish(p.id)}
+                                                />
+                                                <span className={styles['slider']} />
+                                            </label>
                                         </div>
                                         <div className={styles.body}>
                                             <div className={styles.top}>

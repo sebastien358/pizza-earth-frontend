@@ -10,17 +10,29 @@ import NoImage from '@/assets/images/no-image.jpg'
 
 export default function StaffList() {
 
-    const { staffList, staffs, isLoading } = useStaffAdminStore()
+    const { staffList, staffToggle, staffDelete, staffs, isLoading } = useStaffAdminStore()
 
     useEffect(() => {
         staffList()
     }, [staffList]);
 
-    console.log(staffs)
+    async function togglePublish(id: number) {
+        try {
+            await staffToggle(id)
+        } catch (err: any) {
+            console.error(err)
+            throw err
+        }
+    }
 
-    async function togglePublish(id: number) {}
-
-    async function deletePizza(id: number) {}
+    async function deletePizza(id: number) {
+        try {
+            await staffDelete(id)
+        } catch (err: any) {
+            console.error(err)
+            throw err
+        }
+    }
 
     return (
         <main className={styles.layout}>
@@ -91,7 +103,7 @@ export default function StaffList() {
                         </>
                     ) : (
                         <div className={styles.empty}>
-                            <p>Aucune pizza dans cette catégorie pour le moment.</p>
+                            <p>Aucun Salarié pour le moment.</p>
                         </div>
                     )}
                 </div>

@@ -1,10 +1,11 @@
 import {persist} from "zustand/middleware";
 import {create} from "zustand/react";
 import {
+    axiosStaffDelete,
     axiosStaffDetails,
     axiosStaffEdit,
     axiosStaffEditImage, axiosStaffImageDelete,
-    axiosStaffList
+    axiosStaffList, axiosStaffToggle
 } from "@/shared/services/admin/staffAdmin.service";
 
 export interface StaffFormEditImage {
@@ -30,10 +31,12 @@ export interface StaffState {
     errorMessage: string | null
 
     staffList: () => Promise<void>
-    staffDetails: (id: string | null) => Promise<void>
+    staffDetails: (id: string) => Promise<void>
+    staffToggle: (id: string) => Promise<void>
     staffEdit: (data: StaffFormData, id: string) => Promise<void>
     staffEditImage: (file: StaffFormEditImage, id: string) => Promise<void>
     staffDeleteImage: (id: string) => Promise<void>
+    staffDelete: (id: string) => Promise<void>
     resetSuccessMessage: () => void,
     resetErrorMessage: () => void
 }
@@ -58,7 +61,7 @@ export const useStaffAdminStore = create<StaffState>()(
             }
         },
 
-        staffDetails: async (id: string | null) => {
+        staffDetails: async (id: string) => {
             try {
                 set({ currentStaff: null,  isLoading: true })
                 const data = await axiosStaffDetails(id)
@@ -66,6 +69,18 @@ export const useStaffAdminStore = create<StaffState>()(
             } catch (err: any) {
                 console.error(err)
                 set({ currentStaff: null,  isLoading: false })
+                throw err
+            }
+        },
+
+        staffToggle: async (id: string) => {
+            try {
+                const data = await axiosStaffToggle(id)
+                set((state) => ({
+                    staffs: state.staffs.map((s) => s.id === id ? {...s, isAvailable: data.isAvailable} : s)
+                }))
+            } catch (err: any) {
+                console.error(err)
                 throw err
             }
         },
@@ -106,6 +121,18 @@ export const useStaffAdminStore = create<StaffState>()(
             try {
                 await axiosStaffImageDelete(id)
                 await get().staffDetails(id)
+            } catch (err: any) {
+                console.error(err)
+                throw err
+            }
+        },
+
+        staffDelete: async (id: string) => {
+            try {
+                await axiosStaffDelete(id)
+                set((state) => ({
+                    staffs: state.staffs.filter((s) => s.id !== id)
+                }))
             } catch (err: any) {
                 console.error(err)
                 throw err

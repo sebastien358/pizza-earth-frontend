@@ -1,7 +1,8 @@
 "use client"
-"use client"
 
 import styles from "./ProductEdit.module.scss"
+
+import NoImage from '@/assets/images/no-image.jpg'
 import {useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {ChangeEvent, useEffect} from "react";
@@ -9,6 +10,7 @@ import {ProductFormData, useProductAdminStore} from "@/store/admin/productAdmin.
 import { z } from "zod"
 import Image from "next/image";
 import Link from "next/link";
+import {useCategoryStore} from "@/store/category.store";
 
 const DELAY_TIMEOUT = 2000
 
@@ -26,6 +28,8 @@ interface ProductEditProps {
 
 export default function ProductEdit({ id }: ProductEditProps) {
 
+    {/* Store Admn Product */}
+
     const {
         productDetails,
         setFilename,
@@ -40,6 +44,8 @@ export default function ProductEdit({ id }: ProductEditProps) {
         resetErrorMessage
     } = useProductAdminStore()
 
+    {/* Gestion Form */}
+
     const { register, handleSubmit, setValue, reset, formState: {errors, isSubmitting} } = useForm({
         resolver: zodResolver(schema),
         defaultValues: ({
@@ -50,6 +56,8 @@ export default function ProductEdit({ id }: ProductEditProps) {
             picture: undefined
         })
     })
+
+    {/* Récupération du produit et affichage dans le formulaire */}
 
     useEffect(() => {
         if (!id) return
@@ -65,6 +73,16 @@ export default function ProductEdit({ id }: ProductEditProps) {
             category: typeof currentProduct.category === 'object' ? currentProduct.category.id : 1,
         });
     }, [currentProduct, reset]);
+
+    {/* Store Admn Category */}
+
+    const { categoryList, categories } = useCategoryStore()
+
+    useEffect(() => {
+        categoryList()
+    }, [categoryList]);
+
+    {/* Gestion de l'image dans le formulaire */}
 
     async function handleChangeImage(e: ChangeEvent<HTMLInputElement>) {
         try {
@@ -85,6 +103,8 @@ export default function ProductEdit({ id }: ProductEditProps) {
             handleError()
         }
     }
+
+    {/* Validation du formulaire */}
 
     async function onSubmit(data: ProductFormData) {
         try {
@@ -114,9 +134,7 @@ export default function ProductEdit({ id }: ProductEditProps) {
 
                 <section className={styles['edit__preview']}>
                     <div className={styles['edit__media']}>
-                        {(currentProduct?.pictures?.length ?? 0) > 0 && (
-                            <Image src={currentProduct?.pictures?.[0]?.url ?? ""} alt={"Images Pizzas"} height={200} width={200} />
-                        )}
+                        <Image src={currentProduct?.pictures?.[0]?.url ?? NoImage} alt={"Images Pizzas"} height={200} width={200} />
                     </div>
                     <label className={styles['edit__change']}>
                         <span>↑ Changer l'image</span>
@@ -151,12 +169,11 @@ export default function ProductEdit({ id }: ProductEditProps) {
 
                         <label className={styles['field']}>
                             <span>Catégorie</span>
-                            <select {...register('category')}>
+                            <select {...register('category')} defaultValue={""}>
                                 <option value="" disabled>Choisissez une catégorie</option>
-                                <option value={1}>Classiques</option>
-                                <option value={2}>Végétariennes</option>
-                                <option value={3}>Gourmandes</option>
-                                <option value={4}>Piquantes</option>
+                                {categories.map((c: any) =>
+                                    <option key={c.id} value={c.id}>{c.name}</option>
+                                )}
                             </select>
                             {errors && <small>{errors.category?.message}</small>}
                         </label>
@@ -170,10 +187,7 @@ export default function ProductEdit({ id }: ProductEditProps) {
                                 <input type="file" accept="image/png, image/jpeg" hidden onChange={(e) => handleChangeImage(e)} />
                                 <p>{filename}</p>
                             </label>
-
-                            {errors && !currentProduct?.pictures?.length && (
-                                <small>{errors.picture?.message}</small>)
-                            }
+                            {errors && !currentProduct?.pictures?.length && (<small>{errors.picture?.message}</small>)}
                         </div>
 
                         {successMessage && <p className={styles['success-message']}>{successMessage}</p>}

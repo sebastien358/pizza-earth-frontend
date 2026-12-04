@@ -10,6 +10,7 @@ import {
     axiosProductsSearch,
     axiosPublishedProduct
 } from "@/shared/services/admin/productAdmin.service";
+import {useCategoryStore} from "@/store/category.store";
 
 export interface ProductFormData {
     name: string
@@ -43,7 +44,7 @@ export interface ProductState {
     errorMessage: string | null
 
     getLimitOrders: () => void
-    productsList: () => Promise<void>
+    productsList: (categoryId: number | null) => Promise<void>
     previousPage: () => Promise<void>
     followingPage: () => Promise<void>
     productDetails: (id: string) => Promise<void>
@@ -58,6 +59,7 @@ export interface ProductState {
     resetSuccessMessage: () => void
     resetErrorMessage: () => void
     resetProduct: () => void
+    resetCurrent: () => void
 }
 
 export const useProductAdminStore = create<ProductState>()(
@@ -86,15 +88,15 @@ export const useProductAdminStore = create<ProductState>()(
             }
         },
 
-        productsList: async () => {
+        productsList: async (categoryId: number | null) => {
             get().getLimitOrders()
             try {
                 set({ isLoading: true })
-                let data = await axiosProductsList(get().current, get().limit)
+                let data = await axiosProductsList(get().current, get().limit, categoryId)
 
                 if (get().current > data.pages && data.pages > 0) {
                     set({ current: data.pages })
-                    data = await axiosProductsList(get().current, get().limit)
+                    data = await axiosProductsList(get().current, get().limit, categoryId)
                 }
 
                 set({
@@ -112,11 +114,12 @@ export const useProductAdminStore = create<ProductState>()(
 
         previousPage: async () => {
             try {
+                const categoryId = useCategoryStore.getState().categoryId
                 const { current } = get()
                 if (current > 1) {
                     const newCurrent = current - 1
                     set({ current: newCurrent })
-                    await get().productsList()
+                    await get().productsList(categoryId)
                 }
             } catch (err: any) {
                 console.error(err)
@@ -126,11 +129,12 @@ export const useProductAdminStore = create<ProductState>()(
 
         followingPage: async () => {
             try {
+                const categoryId = useCategoryStore.getState().categoryId
                 const { current, pages } = get()
                 if (current < pages) {
                     const newCurrent = current + 1
                     set({ current: newCurrent })
-                    await get().productsList()
+                    await get().productsList(categoryId)
                 }
             } catch (err: any) {
                 console.error(err)
@@ -151,12 +155,12 @@ export const useProductAdminStore = create<ProductState>()(
         },
 
         productSearch: async (term: string) => {
+            const categoryId = useCategoryStore.getState().categoryId
             const trimmed = term?.toLowerCase().trim()
-            console.log(trimmed)
             try {
                 if (!trimmed) {
                     set({ term: "", current: 1 })
-                    await get().productsList()
+                    await get().productsList(categoryId)
                 }
                 set({ term: trimmed, isLoading: true })
                 const data = await axiosProductsSearch(get().term ?? "")
@@ -269,15 +273,17 @@ export const useProductAdminStore = create<ProductState>()(
         resetErrorMessage: () => set({ errorMessage: null }),
 
         resetProduct: async () => {
+            const categoryId = useCategoryStore.getState().categoryId
             set({ term: "", current: 1 })
-            await get().productsList()
-        }
+            await get().productsList(categoryId)
+        },
+
+        resetCurrent: () => set({ current: 1 })
 
     }), {
         name: 'products-admin-state',
         partialize: (state) => ({
-            products: state.products,
-            isLoading: state.isLoading
+            products: state.products
         })
     })
 )

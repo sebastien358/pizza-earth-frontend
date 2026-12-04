@@ -251,7 +251,7 @@ export default function Order({ onSubmit }: OrderProps) {
                             <button
                                 type={"button"}
                                 onClick={() => noDelivered()}
-                                className={deliveryMode === 'delivery' ? styles['order__choice'] : styles['order__choice--active']}
+                                className={deliveryMode === 'delivery' ? styles['order__choice'] : styles['order__choice--active'] }
                             >
                                 <span>🏪</span><b>Retrait</b><span>Gratuit • prêt en 15 min</span>
                             </button>
@@ -315,14 +315,14 @@ export default function Order({ onSubmit }: OrderProps) {
                                 defaultValue={""}
                                 onChange={(e) => deliveryTime(e)}
                                 disabled={orderDraft.isSlotLocked}
+                                className={styles['order__slots']}
                             >
                                 <option value={""} disabled>Heure de livraison</option>
                                 {slots.map((s) => (
                                     <option key={s.start} value={s.start}>
-                                        {s.label}
+                                        {orderDraft.isSlotLocked ? slotLabel : s.label}
                                     </option>
                                 ))}
-
                             </select>
                             {errors && !slotLabel && <span className={styles['error-field']}>{errors?.startAt?.message}</span>}
                             {slotLabel && <span className={styles['delivery-time']}>Votre livraison est prévue à {slotLabel}</span>}

@@ -18,11 +18,14 @@ $breakpoint-xs: 400px;
     @media (max-width: $breakpoint-sm) { @content; }
   }
   @if $bp == xs {
-    @media (max-width: $breakpoint-sm) { @content; }
+    @media (max-width: $breakpoint-xs) { @content; }
   }
 }
 
 .checkout { background: #FF5A00; padding: 40px 20px; min-height: 100vh; text-align: center;
+  @include respond(sm) { padding: 30px 16px; }
+  @include respond(xs) { padding: 30px 12px; }
+
   .container { max-width: 1100px; margin: 0 auto }
 
   &__badge { background: #fff; color: #FF5A00; padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; }

@@ -47,22 +47,19 @@ export default function StaffEdit({ id }: { id: string | null }) {
     async function handleChangeImage(e: ChangeEvent<HTMLInputElement>) {
         const file = e?.target?.files?.[0]
         if (!file) return
-        if (currentStaff?.pictures?.length > 0) {
+        if ((currentStaff?.pictures as any)?.length > 0) {
             if (!id) return
-            console.log('je supprime', file) // <-- tu vois si tu passes là, poto
-            await staffDeleteImage(id)
-            console.log('j’ai supprimé, je vais éditer', file) // <-- tu vois si tu passes là, poto
+            await staffDeleteImage(Number(id))
         }
         if (!id) return
-        console.log('j’édite', file) // <-- tu vois si tu passes là, poto
         setValue('picture', file, { shouldValidate: true })
-        await staffEditImage({ picture: file }, id)
-        console.log('j’ai édité') // <-- tu vois si tu passes là, poto
+        await staffEditImage({ picture: file }, Number(id))
     }
 
     async function onSubmit(data: StaffFormData) {
         try {
-            await staffEdit(data, id)
+            if (!id) return
+            await staffEdit(data, Number(id))
             handleResetSuccess()
         } catch (err: any) {
             handleResetError()
@@ -86,7 +83,7 @@ export default function StaffEdit({ id }: { id: string | null }) {
             <div className={styles['edit']}>
                 <section className={styles['edit__preview']}>
                     <div className={styles['edit__media']}>
-                        <Image src={currentStaff?.pictures?.[0]?.url || NoImage} alt={"Images Pizzas"} height={200} width={200} />
+                        <Image src={(currentStaff?.pictures as any)?.[0]?.url || NoImage} alt={"Images Pizzas"} height={200} width={200} />
                     </div>
                     <label className={styles['edit__change']}>
                         <span>↑ Changer l'image</span>
@@ -116,7 +113,7 @@ export default function StaffEdit({ id }: { id: string | null }) {
                                 <input type="file" accept="image/png, image/jpeg" hidden onChange={(e) => handleChangeImage(e)} />
                                 <p>filename</p>
                             </label>
-                            {errors && !currentStaff?.pictures?.length && (
+                            {errors && (!currentStaff?.pictures as any).length && (
                                 <small>{errors.picture?.message}</small>
                                 )
                             }

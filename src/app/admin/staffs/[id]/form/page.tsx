@@ -12,7 +12,7 @@ export default function Page() {
 
     useEffect(() => {
         if (id) {
-            staffDetails(id)
+            staffDetails(Number(id))
         }
     }, [id, staffDetails]);
 

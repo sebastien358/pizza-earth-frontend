@@ -135,7 +135,6 @@ $shadow: rgba(0, 0, 0, 0.16) 0px 1px 4px;
 }
 
 .orders__card__top {
-
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -189,6 +188,13 @@ $shadow: rgba(0, 0, 0, 0.16) 0px 1px 4px;
   color: $brown-light;
   margin: 4px 0;
 }
+
+.orders__card__delivery {
+  font-size: 12px;
+  color: $brown-light;
+  margin: 0 0 8px 0;
+}
+
 
 .orders__card__address {
   font-size: 13px;

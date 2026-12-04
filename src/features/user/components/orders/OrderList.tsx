@@ -16,6 +16,8 @@ export default function OrderList() {
         orderList()
     }, [orderList]);
 
+    console.log(orders)
+
     return (
         <main className={styles['orders']}>
             <div className={styles['orders__header']}>
@@ -43,8 +45,26 @@ export default function OrderList() {
 
                                 <h2 className={styles['orders__card__name']}>{order.name}</h2>
 
+                                <p className={styles['orders__card__intent']}>Stripe : {order.paymentIntentId}</p>
+                                <p className={styles['orders__card__meta']}>{order.email} - {order.phone}</p>
+                                {order.complementAddress && (
+                                    <p className={styles['orders__card__address']}>{order.complementAddress}</p>
+                                )}
+
+                                <p className={styles['orders__card__address']}>{order.address} - {order.postalCode} {order.city}</p>
+                                <p className={styles['orders__card__delivery']}>Livraison: {new Date(order.endAt).toLocaleDateString('fr-FR', {
+                                    year: "numeric",
+                                    month: "long",
+                                    day: "numeric",
+                                    hour: "numeric",
+                                    minute: "numeric"
+                                })}</p>
+                                {order.deliveryInstructions && (
+                                    <p className={styles['orders__card__note']}>📝 {order.deliveryInstructions}</p>
+                                )}
+
                                 <div className={styles['orders__card__items']}>
-                                    {order?.orderItems?.map((item: any) => (
+                                    {order.orderItems.map((item: any) => (
                                         <p key={item.id}>
                                             <span>{item.product.name}</span>
                                             <span>x {item.quantity}</span>
@@ -52,20 +72,9 @@ export default function OrderList() {
                                     ))}
                                 </div>
 
-                                <p className={styles['orders__card__meta']}>{order.email} - {order.phone}</p>
-                                <p className={styles['orders__card__address']}>
-                                    {order.address} - {order.postalCode} {order.city}
-                                </p>
-                                {order.complementAddress && (
-                                    <p className={styles['orders__card__address']}>{order.complementAddress}</p>
-                                )}
-                                {order.deliveryInstructions && (
-                                    <p className={styles['orders__card__note']}>📝 {order.deliveryInstructions}</p>
-                                )}
-
                                 <div className={styles['orders__footer']}>
                                     <span className={styles['orders__card__total']}>Total : {order.total}€</span>
-                                    <span className={styles['orders__card__date']}>{new Date(order.createdAt).toLocaleDateString('fr-FR')} - N°{order.id}</span>
+                                    <span className={styles['orders__card__date']}>{new Date(order.startAt).toLocaleDateString('fr-FR')} - N°{order.id}</span>
                                 </div>
                             </article>
                         ))}
@@ -82,7 +91,7 @@ export default function OrderList() {
                 </>
             ) : (
                 <div className={styles.empty}>
-                    <p>Aucune commande dans ce status pour le moment.</p>
+                    <p>Aucune commande pour le moment.</p>
                 </div>
             )}
         </main>

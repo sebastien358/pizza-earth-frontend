@@ -21,19 +21,19 @@ export default function Pizzas() {
         categoryList()
     }, [categoryList]);
 
+    function onClickCategoryId(id: number | null) {
+        setCategoryId(id)
+    }
+
     {/* Store Product */}
 
     const { productList, productLazyLoad, products, isLoading, hasMore } = useProductStore()
 
     useEffect(() => {
-        productList()
-    }, [productList]);
+        productList(categoryId)
+    }, [productList, categoryId]);
 
     {/* Filtered Products */}
-
-    function onClickCategoryId(id: number | null) {
-        setCategoryId(id)
-    }
 
     const filtered = useMemo(() => {
         if (categoryId === null) return products;

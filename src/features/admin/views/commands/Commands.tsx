@@ -114,9 +114,6 @@ export default function Commands() {
                     <div className={styles['orders__grid']}>
                         {filteredOrders.map((order: any) => (
                             <article key={order.id} className={styles['orders__card']}>
-
-
-
                                 <div className={styles['orders__card__top']}>
                                     <span className={`${styles['orders__card__status']} ${styles[`orders__card__status--${order.status}`]}`}>
                                       {order.status === 'pending' ? 'En attente' : order.status === 'validated' ? 'Validée' : 'Annulée'}
@@ -126,8 +123,6 @@ export default function Commands() {
                                     </span>
                                 </div>
 
-
-
                                 <h2 className={styles['orders__card__name']}>{order.name}</h2>
 
                                 <p className={styles['orders__card__intent']}>Stripe : {order.paymentIntentId}</p>
@@ -136,10 +131,16 @@ export default function Commands() {
                                     <p className={styles['orders__card__address']}>{order.complementAddress}</p>
                                 )}
                                 <p className={styles['orders__card__address']}>{order.address} - {order.postalCode} {order.city}</p>
+                                <p className={styles['orders__card__delivery']}>Livraison: {new Date(order.endAt).toLocaleDateString('fr-FR', {
+                                    year: "numeric",
+                                    month: "long",
+                                    day: "numeric",
+                                    hour: "numeric",
+                                    minute: "numeric"
+                                })}</p>
                                 {order.deliveryInstructions && (
                                     <p className={styles['orders__card__note']}>📝 {order.deliveryInstructions}</p>
                                 )}
-
 
                                 <div className={styles['orders__card__items']}>
                                     {order.orderItems.map((item: any) => (

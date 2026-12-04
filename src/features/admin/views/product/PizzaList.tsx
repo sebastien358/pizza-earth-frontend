@@ -4,18 +4,18 @@ import styles from "./PizzaList.module.scss";
 
 import NoImage from '@/assets/images/no-image.jpg'
 import {useProductAdminStore} from "@/store/admin/productAdmin.store";
-import {useCategoryStore} from "@/store/category.store";
 import InputSearch from "@/components/input-search/InputSearch";
 import Pagination from "@/components/pagination/Pagination";
 import {useEffect, useMemo} from "react";
 import Image from "next/image";
 import Link from "next/link";
+import {useCategoryAdminStore} from "@/store/admin/categoryAdmin.store";
 
 export default function ProductList() {
 
     {/* Store Category */}
 
-    const { categoryList, setCategoryId, categories, categoryId } = useCategoryStore()
+    const { categoryList, setCategoryId, categories, categoryId } = useCategoryAdminStore()
 
     useEffect(() => {
         categoryList()
@@ -30,6 +30,7 @@ export default function ProductList() {
         followingPage,
         publishedProduct,
         deleteProduct,
+        resetCurrent,
         countProducts,
         products,
         isLoading,
@@ -39,16 +40,18 @@ export default function ProductList() {
     } = useProductAdminStore()
 
     useEffect(() => {
-        productsList()
-    }, [productsList]);
+        productsList(categoryId)
+    }, [productsList, categoryId]);
 
     {/* Filtered Product */}
 
-    function onClickCategory(id: number) {
+    function onClickCategory(id: number | null) {
         setCategoryId(id)
+        resetCurrent()
     }
 
     const filtered = useMemo(() => {
+        if (!categoryId === null) return products
         if (!categoryId) return products
         return products.filter((p: any) => p.category?.id === categoryId)
     }, [products, categoryId])
@@ -97,7 +100,7 @@ export default function ProductList() {
                 <div className={styles.filters}>
                     <button
                         className={`${categoryId === null ? styles.active : ''}`}
-                        onClick={() => onClickCategory(0)}
+                        onClick={() => onClickCategory(null)}
                     >
                         Tous
                     </button>

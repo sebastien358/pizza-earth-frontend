@@ -1,3 +1,27 @@
+$breakpoint-macbook: 1600px;
+$breakpoint-lg: 1200px;
+$breakpoint-md: 900px;
+$breakpoint-sm: 600px;
+$breakpoint-xs: 400px;
+
+@mixin respond($bp) {
+  @if $bp == macbook {
+    @media (max-width: $breakpoint-macbook) { @content; }
+  }
+  @if $bp == lg {
+    @media (max-width: $breakpoint-lg) { @content; }
+  }
+  @if $bp == md {
+    @media (max-width: $breakpoint-md) { @content; }
+  }
+  @if $bp == sm {
+    @media (max-width: $breakpoint-sm) { @content; }
+  }
+  @if $bp == xs {
+    @media (max-width: $breakpoint-xs) { @content; }
+  }
+}
+
 .order {
   display: flex;
   flex-direction: column;
@@ -29,6 +53,10 @@
   .order__staff__row {
     display: flex;
     gap: 12px;
+
+    @include respond(sm) {
+      gap: 8px;
+    }
   }
 
   .btn-staff {
@@ -42,6 +70,11 @@
     padding: 12px 8px;
     background: #fff;
     cursor: pointer;
+    font-size: 1rem;
+
+    @include respond(sm) {
+      font-size: 0.8rem;
+    }
   }
 
   .btn-staff input[type="radio"] {
@@ -53,6 +86,11 @@
     height: 52px;
     border-radius: 50%;
     object-fit: cover;
+
+    @include respond(sm) {
+      width: 48px;
+      height: 48px;
+    }
   }
 
   .btn-staff:hover {
@@ -80,6 +118,7 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
+    @include respond(sm) { padding: 18px 14px; }
   }
 
   &__cardHead {
@@ -116,6 +155,9 @@
     gap: 12px;
     margin-top: 0;
     align-items: flex-start;
+    @include respond(sm) {
+      gap: 7px;
+    }
   }
 
   /// HOURS
@@ -171,6 +213,10 @@
       cursor: pointer;
       outline: none;
 
+      @include respond(sm) {
+        font-size: 12px;
+      }
+
       &:focus {
         border-color: #ff6b00;
       }
@@ -181,6 +227,7 @@
       font-size: 11px;
       margin: 5px 0 0 3px;
     }
+
   }
 
   &__field {
@@ -197,9 +244,15 @@
     margin-top: 0;
   }
 
-  &__choiceRow { display: flex; gap: 12px; margin-bottom: 18px; margin-top: 9px }
-  &__choice { flex: 1; background: #fff; border: 1px solid #eee; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; text-align: left; }
-  &__choice--active { flex: 1; background: #fff; border: 1px solid #FF5A00; box-shadow: 0 0 0 3px rgba(255, 90, 0, 0.15); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; text-align: left; }
+  &__choiceRow { display: flex; gap: 12px; margin-bottom: 18px; margin-top: 9px;
+    @include respond(sm) { gap: 9px; }
+  }
+  &__choice { flex: 1; background: #fff; border: 1px solid #eee; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; text-align: left;
+    @include respond(sm) { font-size: 0.7rem; }
+  }
+  &__choice--active { flex: 1; background: #fff; border: 1px solid #FF5A00; box-shadow: 0 0 0 3px rgba(255, 90, 0, 0.15); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; text-align: left;
+    @include respond(sm) { font-size: 0.7rem; }
+  }
 }
 
 .error-field {

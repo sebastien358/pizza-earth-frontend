@@ -17,10 +17,10 @@ export async function axiosProductsHomeList(limit: number) {
     }
 }
 
-export async function axiosProductsList(offset: number, limit: number) {
+export async function axiosProductsList(offset: number, limit: number, categoryId: number | null) {
     try {
         const response = await axios.get(`${BASE_URL}/api/products/list`, {
-            params: { offset, limit }
+            params: categoryId ? {  offset, limit, categoryId } : { offset, limit }
         })
         if (response.status >= 200 && response.status < 300) {
             return response.data

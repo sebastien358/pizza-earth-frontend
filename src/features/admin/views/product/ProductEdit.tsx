@@ -7,10 +7,10 @@ import {useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {ChangeEvent, useEffect} from "react";
 import {ProductFormData, useProductAdminStore} from "@/store/admin/productAdmin.store";
-import { z } from "zod"
+import {useCategoryAdminStore} from "@/store/admin/categoryAdmin.store";
 import Image from "next/image";
 import Link from "next/link";
-import {useCategoryStore} from "@/store/category.store";
+import { z } from "zod"
 
 const DELAY_TIMEOUT = 2000
 
@@ -76,7 +76,7 @@ export default function ProductEdit({ id }: ProductEditProps) {
 
     {/* Store Admn Category */}
 
-    const { categoryList, categories } = useCategoryStore()
+    const { categoryList, categories } = useCategoryAdminStore()
 
     useEffect(() => {
         categoryList()

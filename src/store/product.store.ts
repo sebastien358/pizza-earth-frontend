@@ -1,6 +1,7 @@
 import {create} from "zustand/react";
 import {persist} from "zustand/middleware";
 import {axiosProductsHomeList, axiosProductsList} from "@/shared/services/product.service";
+import {useCategoryStore} from "@/store/category.store";
 
 export interface ProductData {
     id: number
@@ -17,7 +18,7 @@ export interface ProductState {
     productsHome: ProductData[],
     products: ProductData[]
     isLoading: boolean
-    isLoadingMore: false
+    isLoadingMore: boolean
     offset: number
     limit: number
     hasMore: boolean
@@ -25,7 +26,7 @@ export interface ProductState {
     getLimitProductHome: () => void
     getLimitProduct: () => void
     productHomeList: () => Promise<void>
-    productList: () => Promise<void>
+    productList: (categoryId: number | null) => Promise<void>
     productLazyLoad: () => Promise<void>
 }
 
@@ -74,11 +75,11 @@ export const useProductStore = create<ProductState>()(
             }
         },
 
-        productList: async () => {
+        productList: async (categoryId: number | null) => {
             get().getLimitProduct()
             try {
                 set({ isLoading: true, offset: 0, hasMore: true })
-                const data = await axiosProductsList(get().offset, get().limit)
+                const data = await axiosProductsList(get().offset, get().limit, categoryId)
                 set({ products: data, isLoading: false, hasMore: data.length >= get().limit })
             } catch (err: any) {
                 set({ isLoading: false })
@@ -92,19 +93,22 @@ export const useProductStore = create<ProductState>()(
                 const { products, isLoadingMore, offset, limit, hasMore } = get()
                 if (!hasMore || isLoadingMore) return
 
-                set({ offset: offset + limit, isLoadingMore: false })
+                set({ isLoadingMore: true })
 
-                const data = await axiosProductsList(get().offset, get().limit)
+                const nextOffset = offset + limit
+                const data = await axiosProductsList(nextOffset, limit, null)
                 const newProducts = data ?? []
 
                 if (newProducts.length === 0) {
-                    set({ hasMore: false, isLoadingMore: false})
+                    set({ hasMore: false, isLoadingMore: false })
                     return
                 }
+
                 set({
                     products: [...products, ...newProducts],
+                    offset: nextOffset,
                     isLoadingMore: false,
-                    hasMore: newProducts.length >= get().limit
+                    hasMore: newProducts.length >= limit
                 })
             } catch (err: any) {
                 set({ isLoadingMore: false })
@@ -117,7 +121,9 @@ export const useProductStore = create<ProductState>()(
         name: 'products-state',
         partialize: (state) => ({
             products: state.products,
-            productsHome: state.productsHome
+            productsHome: state.productsHome,
+            offset: state.offset,
+            hasMore: state.hasMore,
         })
     })
 )

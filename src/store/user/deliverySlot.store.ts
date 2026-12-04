@@ -39,7 +39,7 @@ export const useDeliverySlotStore = create<DeliverySlotState>()(
         slotsList: async () => {
             try {
                 const { orderDate, staffId } = get().orderDraft
-                if (!orderDate && !staffId) return
+                if (!orderDate || !staffId) return
                 const data = await axiosOrderSlots(orderDate, staffId)
                 set({ slots: data })
             } catch (err: any) {
@@ -53,7 +53,7 @@ export const useDeliverySlotStore = create<DeliverySlotState>()(
         holdDateTime: async () => {
             try {
                 const { slotStart, staffId } = get().orderDraft
-                if (!slotStart && !staffId) return
+                if (!slotStart || !staffId) return
                 await axiosOrderHoldSlots(slotStart, staffId)
                 set({ slots: get().slots.filter((s) => s.start !== slotStart ) })
             } catch (err: any) {

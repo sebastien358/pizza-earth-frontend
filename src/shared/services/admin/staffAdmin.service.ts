@@ -15,7 +15,7 @@ export async function axiosStaffList() {
     }
 }
 
-export async function axiosStaffDetails(id: string | null) {
+export async function axiosStaffDetails(id: number) {
     try {
         const response = await axios.get(`${BASE_URL}/api/admin/staffs/${id}`)
         if (response.status >= 200 && response.status < 300) {
@@ -28,7 +28,7 @@ export async function axiosStaffDetails(id: string | null) {
     }
 }
 
-export async function axiosStaffToggle(id: string | null) {
+export async function axiosStaffToggle(id: number) {
     try {
         const response = await axios.get(`${BASE_URL}/api/admin/staffs/${id}/toggle`)
         if (response.status >= 200 && response.status < 300) {
@@ -41,7 +41,7 @@ export async function axiosStaffToggle(id: string | null) {
     }
 }
 
-export async function axiosStaffEdit(formData: FormData, id: string) {
+export async function axiosStaffEdit(formData: FormData, id: number) {
     try {
         const response = await axios.patch(`${BASE_URL}/api/admin/staffs/${id}/edit`, formData)
         if (response.status >= 200 && response.status < 300) {
@@ -54,7 +54,7 @@ export async function axiosStaffEdit(formData: FormData, id: string) {
     }
 }
 
-export async function axiosStaffEditImage(formData: FormData, id: string) {
+export async function axiosStaffEditImage(formData: FormData, id: number) {
     try {
         const response = await axios.patch(`${BASE_URL}/api/admin/staffs/${id}/image`, formData)
         if (response.status >= 200 && response.status < 300) {
@@ -67,7 +67,7 @@ export async function axiosStaffEditImage(formData: FormData, id: string) {
     }
 }
 
-export async function axiosStaffImageDelete(id: string) {
+export async function axiosStaffImageDelete(id: number) {
     try {
         const response = await axios.delete(`${BASE_URL}/api/admin/staffs/${id}/image/delete`)
         if (response.status === 200 || response.status === 204) {
@@ -80,7 +80,7 @@ export async function axiosStaffImageDelete(id: string) {
     }
 }
 
-export async function axiosStaffDelete(id: string) {
+export async function axiosStaffDelete(id: number) {
     try {
         const response = await axios.delete(`${BASE_URL}/api/admin/staffs/${id}/delete`)
         if (response.status === 200 || response.status === 204) {

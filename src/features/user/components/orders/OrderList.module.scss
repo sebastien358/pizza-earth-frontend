@@ -134,7 +134,6 @@ $green: #1a7a1a;
 }
 
 .orders__card__top {
-  order: 1;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -167,23 +166,34 @@ $green: #1a7a1a;
 }
 
 .orders__card__name {
-  order: 2;
   font-family: 'Fraunces', Georgia, serif;
   font-size: 22px;
   font-weight: 900;
   color: $brown;
-  margin: 0 0 10px;
+  margin: 0 0 10px 0;
+}
+
+.orders__card__intent {
+  padding-top: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #635bff;
+  word-break: break-all;
 }
 
 .orders__card__meta {
-  order: 3;
-  font-size: 13px;
+  font-size: 12px;
   color: $brown-light;
-  margin: 0;
+  margin: 3px 0;
+}
+
+.orders__card__delivery {
+  font-size: 12px;
+  color: $brown-light;
+  margin: 0 0 8px 0;
 }
 
 .orders__card__address {
-  order: 4;
   font-size: 13px;
   color: $brown-light;
   margin: 0 0 12px;
@@ -192,7 +202,6 @@ $green: #1a7a1a;
 }
 
 .orders__card__note {
-  order: 5;
   font-size: 13px;
   color: $brown;
   background: #fffbe8;
@@ -202,7 +211,6 @@ $green: #1a7a1a;
 }
 
 .orders__card__items {
-  order: 6;
   margin-bottom: 14px;
   display: flex;
   flex-direction: column;
@@ -230,7 +238,6 @@ $green: #1a7a1a;
 /* ===== FOOTER = TOTAL + DATE ===== */
 /* C'est bien orders__footer, pas orders__card__footer */
 .orders__footer {
-  order: 7;
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -262,7 +269,6 @@ $green: #1a7a1a;
 
 /* ===== BOUTONS ===== */
 .orders__card__actions {
-  order: 8;
   display: flex;
   gap: 10px;
   padding-top: 12px;

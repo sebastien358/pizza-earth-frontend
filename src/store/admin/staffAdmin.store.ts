@@ -9,7 +9,7 @@ import {
 } from "@/shared/services/admin/staffAdmin.service";
 
 export interface StaffFormEditImage {
-    picture?: File | null
+    picture?: any
 }
 
 export interface StaffFormData {
@@ -31,12 +31,12 @@ export interface StaffState {
     errorMessage: string | null
 
     staffList: () => Promise<void>
-    staffDetails: (id: string) => Promise<void>
-    staffToggle: (id: string) => Promise<void>
-    staffEdit: (data: StaffFormData, id: string) => Promise<void>
-    staffEditImage: (file: StaffFormEditImage, id: string) => Promise<void>
-    staffDeleteImage: (id: string) => Promise<void>
-    staffDelete: (id: string) => Promise<void>
+    staffDetails: (id: number) => Promise<void>
+    staffToggle: (id: number) => Promise<void>
+    staffEdit: (data: StaffFormData, id: number) => Promise<void>
+    staffEditImage: (file: StaffFormEditImage, id: number) => Promise<void>
+    staffDeleteImage: (id: number) => Promise<void>
+    staffDelete: (id: number) => Promise<void>
     resetSuccessMessage: () => void,
     resetErrorMessage: () => void
 }
@@ -61,7 +61,7 @@ export const useStaffAdminStore = create<StaffState>()(
             }
         },
 
-        staffDetails: async (id: string) => {
+        staffDetails: async (id: number) => {
             try {
                 set({ currentStaff: null,  isLoading: true })
                 const data = await axiosStaffDetails(id)
@@ -73,7 +73,7 @@ export const useStaffAdminStore = create<StaffState>()(
             }
         },
 
-        staffToggle: async (id: string) => {
+        staffToggle: async (id: number) => {
             try {
                 const data = await axiosStaffToggle(id)
                 set((state) => ({
@@ -85,7 +85,7 @@ export const useStaffAdminStore = create<StaffState>()(
             }
         },
 
-        staffEdit: async (data: StaffFormData, id: string) => {
+        staffEdit: async (data: StaffFormData, id: number) => {
             try {
                 const formData = new FormData()
                 formData.append('name', data.name)
@@ -103,7 +103,7 @@ export const useStaffAdminStore = create<StaffState>()(
             }
         },
 
-        staffEditImage: async (picture: StaffFormEditImage, id: string) => {
+        staffEditImage: async (picture: StaffFormEditImage, id: number) => {
             try {
                 const formData = new FormData()
                 if (picture.picture instanceof File) {
@@ -117,7 +117,7 @@ export const useStaffAdminStore = create<StaffState>()(
             }
         },
 
-        staffDeleteImage: async (id: string) => {
+        staffDeleteImage: async (id: number) => {
             try {
                 await axiosStaffImageDelete(id)
                 await get().staffDetails(id)
@@ -127,7 +127,7 @@ export const useStaffAdminStore = create<StaffState>()(
             }
         },
 
-        staffDelete: async (id: string) => {
+        staffDelete: async (id: number) => {
             try {
                 await axiosStaffDelete(id)
                 set((state) => ({

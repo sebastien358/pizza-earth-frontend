@@ -40,7 +40,8 @@ export const useCategoryStore = create<CategoryState>()(
         name: 'category-state',
         partialize: (state) => ({
             categories: state.categories,
-            isLoading: state.isLoading
+            isLoading: state.isLoading,
+            categoryId: state.categoryId
         })
     })
 )

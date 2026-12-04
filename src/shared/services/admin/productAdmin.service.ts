@@ -2,10 +2,10 @@ import axios from "axios";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL as string
 
-export async function axiosProductsList(current: number, limit: number) {
+export async function axiosProductsList(current: number, limit: number, categoryId: number | null) {
     try {
         const response = await axios.get(`${BASE_URL}/api/admin/products/list`, {
-            params: { current, limit }
+            params: categoryId ? { current, limit, categoryId } : { current, limit }
         })
         if (response.status >= 200 && response.status < 300) {
             return response.data
